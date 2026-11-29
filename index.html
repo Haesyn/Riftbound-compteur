@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Compteur Riftbound</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: table de jeu, rapide à lire d'un coup d'œil, sans fioriture
+   IDEA: la carte de la Faille — côté bleu contre côté rouge, champs de bataille au milieu
+   PICTURE: les deux scores géants + jauge de 8 runes, les deux champs de bataille au centre
+   COLOUR and TYPE: bleu #1d5fa8 / rouge #a8322b, or #e8c15a pour la victoire ; Cinzel pour les chiffres, Inter pour l'interface
+   LAYOUT: joueur 2 / centre / joueur 1 sur téléphone, trois colonnes au-delà de 900px */
+:root{color-scheme:light dark;--bg:light-dark(#f2eee6,#0f1318);--ink:light-dark(#15181d,#ece8df);--card:light-dark(#fff,#1a2028);--line:light-dark(#d9d2c4,#2c3440);--mut:light-dark(#5c5a55,#a29d93);--blue:#1d5fa8;--red:#a8322b;--gold:#e8c15a}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+button,input{font:inherit;color:inherit}
+button{min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--card);padding:0 14px;font-weight:600;cursor:pointer;touch-action:manipulation}
+button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+button:disabled{opacity:.45;cursor:default}
+.board{display:grid;grid-template-areas:"p1" "mid" "p0";min-height:100dvh}
+.pl{position:relative;display:grid;grid-template-rows:auto 1fr auto;gap:8px;padding:16px max(4vw,16px);color:#fff;min-height:34dvh;transition:box-shadow .3s}
+.pl[data-p="0"]{grid-area:p0;background:linear-gradient(160deg,#2672c4,var(--blue) 55%,#164a85)}
+.pl[data-p="1"]{grid-area:p1;background:linear-gradient(160deg,#c4433b,var(--red) 55%,#82231e)}
+.pl.on{box-shadow:inset 0 0 0 4px var(--gold)}
+.face .pl[data-p="1"]{transform:rotate(180deg)}
+.top{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.nm{flex:1 1 140px;background:rgba(0,0,0,.18);border:1px solid rgba(255,255,255,.25);border-radius:10px;color:#fff;font-size:17px;font-weight:700;padding:8px 12px;min-height:44px}
+.chip{font-size:13px;font-weight:700;padding:4px 10px;border-radius:99px;background:rgba(0,0,0,.25);white-space:nowrap}
+.chip.turn{background:var(--gold);color:#2a1d00}
+.ib{display:inline-flex;align-items:center;min-height:44px;padding:0 12px;border-radius:10px;font-size:13px;font-weight:700;background:rgba(0,0,0,.25);border:1px solid rgba(255,255,255,.3);color:#fff;cursor:pointer;position:relative}
+.ib:focus-within{outline:3px solid var(--gold);outline-offset:2px}
+.vh{position:absolute;inset:0;opacity:0;width:100%;cursor:pointer}
+.sel{max-width:11em;font-size:14px}
+.sel option{color:#15181d;background:#fff}
+.legal{grid-column:1/-1;font-size:13px;color:var(--mut);padding:14px max(4vw,16px);margin:0;border-top:1px solid var(--line)}
+.mid{display:flex;align-items:center;justify-content:center;gap:clamp(8px,3vw,24px)}
+.pm{width:clamp(64px,16vw,96px);height:clamp(64px,16vw,96px);border-radius:50%;font-size:clamp(28px,7vw,40px);background:rgba(255,255,255,.14);border:2px solid rgba(255,255,255,.4);color:#fff;padding:0}
+.pm:active{background:rgba(255,255,255,.3)}
+.sc{font:800 clamp(96px,24vw,190px)/1 Cinzel,serif;min-width:1.6ch;text-align:center;text-shadow:0 4px 0 rgba(0,0,0,.25)}
+.sc small{display:block;font:600 14px/1 Inter,sans-serif;opacity:.8;margin-top:6px}
+.bump{animation:bump .25s ease-out}
+@keyframes bump{50%{transform:scale(1.12)}}
+.pips{display:flex;gap:6px;justify-content:center;flex-wrap:wrap}
+.pip{width:clamp(18px,5vw,26px);height:clamp(18px,5vw,26px);transform:rotate(45deg);border:2px solid rgba(255,255,255,.55);border-radius:4px}
+.pip.f{background:#fff;border-color:#fff}
+.pip.last{border-color:var(--gold)}.pip.last.f{background:var(--gold)}
+.ctr{grid-area:mid;display:grid;gap:12px;padding:14px max(4vw,16px);align-content:start}
+.st{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap}
+.st b{font:800 24px/1.1 Cinzel,serif}
+.st span{color:var(--mut);font-size:14px}
+.bfs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.bf{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;display:grid;gap:8px;border-top:6px solid var(--line)}
+.bf[data-c="0"]{border-top-color:var(--blue)}.bf[data-c="1"]{border-top-color:var(--red)}
+.bf h3{margin:0;font:700 16px/1.2 Cinzel,serif}
+.bf p{margin:0;font-size:13px;color:var(--mut)}
+.bf .done{color:var(--ink);font-weight:600}
+.row{display:flex;gap:8px;flex-wrap:wrap}.row>*{flex:1 1 auto}
+.main{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.msg{min-height:3em;margin:0;padding:10px 12px;border-radius:10px;background:var(--card);border:1px solid var(--line);font-size:14px}
+.msg.warn{border-color:var(--gold);box-shadow:inset 4px 0 0 var(--gold)}
+.opt{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:14px;color:var(--mut)}
+.opt b{color:var(--ink);font:800 20px Cinzel,serif;min-width:2ch;text-align:center}
+.opt button{min-width:44px;padding:0}
+.note{font-size:13px;color:var(--mut);margin:0}
+.win{position:fixed;inset:0;display:none;place-items:center;background:rgba(10,12,16,.72);padding:20px;z-index:5}
+.win.show{display:grid}
+.wbox{background:var(--card);border-radius:18px;padding:28px 24px;max-width:420px;width:100%;text-align:center;border:3px solid var(--gold);display:grid;gap:14px}
+.wbox h2{margin:0;font:800 clamp(30px,8vw,44px)/1.05 Cinzel,serif;text-wrap:balance}
+.wbox p{margin:0;color:var(--mut)}
+@media(min-width:900px){
+ .board{grid-template-columns:minmax(0,1fr) 380px minmax(0,1fr);grid-template-areas:"p0 mid p1"}
+ .pl{min-height:100dvh;align-content:center}
+ .face .pl[data-p="1"]{transform:none}
+ .ctr{align-content:center;max-height:100dvh;overflow:auto}
+}
+@media(max-width:899px){.pl{grid-template-rows:auto 1fr auto}}
+@media(prefers-reduced-motion:reduce){.bump{animation:none}.pl{transition:none}}
+</style>
+</head>
+<body>
+<div class="board" id="board">
+  <section class="pl" data-p="1" id="pl1">
+    <div class="top"><input class="nm" id="n1" aria-label="Nom du joueur 2" maxlength="20"><select class="ib sel" id="c1" data-ch="1" aria-label="Légende du joueur 2"><option value="">Légende…</option></select><label class="ib">Image<input class="vh" type="file" accept="image/*" data-im="1" aria-label="Choisir l'image de fond du joueur 2"></label><button class="ib" id="rm1" data-rm="1" hidden>Retirer</button><span class="chip" id="w1"></span><span class="chip turn" id="t1">À toi</span></div>
+    <div class="mid"><button class="pm" data-p="1" data-d="-1" aria-label="Retirer un point">−</button><div class="sc" id="s1">0</div><button class="pm" data-p="1" data-d="1" aria-label="Ajouter un point">+</button></div>
+    <div class="pips" id="pp1"></div>
+  </section>
+
+  <section class="ctr">
+    <div class="st"><b id="turn">Tour 1</b><span id="who"></span></div>
+    <div class="bfs" id="bfs"></div>
+    <button class="main" id="end">Fin du tour</button>
+    <p class="msg" id="msg" role="status" aria-live="polite"></p>
+    <div class="row"><button id="undo">Annuler</button><button id="reset">Nouvelle partie</button></div>
+    <div class="opt">Score de victoire <button id="vm" aria-label="Baisser le score de victoire">−</button><b id="vs">8</b><button id="vp" aria-label="Monter le score de victoire">+</button></div>
+    <label class="opt"><input type="checkbox" id="face"> Face à face (retourne le joueur du haut)</label>
+    <p class="note">Victoire à 8 points en 1v1, à condition d'avoir strictement plus que l'adversaire. Le dernier point par conquête demande d'avoir marqué l'autre champ de bataille ce tour-ci ; sinon on pioche une carte à la place.</p>
+  </section>
+
+  <section class="pl" data-p="0" id="pl0">
+    <div class="top"><input class="nm" id="n0" aria-label="Nom du joueur 1" maxlength="20"><select class="ib sel" id="c0" data-ch="0" aria-label="Légende du joueur 1"><option value="">Légende…</option></select><label class="ib">Image<input class="vh" type="file" accept="image/*" data-im="0" aria-label="Choisir l'image de fond du joueur 1"></label><button class="ib" id="rm0" data-rm="0" hidden>Retirer</button><span class="chip" id="w0"></span><span class="chip turn" id="t0">À toi</span></div>
+    <div class="mid"><button class="pm" data-p="0" data-d="-1" aria-label="Retirer un point">−</button><div class="sc" id="s0">0</div><button class="pm" data-p="0" data-d="1" aria-label="Ajouter un point">+</button></div>
+    <div class="pips" id="pp0"></div>
+  </section>
+  <p class="legal">Projet de fan non officiel. Compteur Riftbound n'est pas approuvé par Riot Games et ne reflète pas les opinions de Riot Games ni de quiconque officiellement impliqué dans la production ou la gestion de ses propriétés. Riot Games et toutes les propriétés associées sont des marques ou des marques déposées de Riot Games, Inc. Illustrations chargées depuis Data Dragon (Riot Games).</p>
+</div>
+
+<div class="win" id="win" role="dialog" aria-modal="true" aria-labelledby="wt">
+  <div class="wbox">
+    <h2 id="wt"></h2>
+    <p id="wd"></p>
+    <button class="main" id="next">Manche suivante</button>
+    <button id="wundo">Annuler le dernier point</button>
+  </div>
+</div>
+
+<script>
+{
+const $ = id => document.getElementById(id);
+const KEY = 'riftbound-compteur-v1';
+const fresh = keep => ({
+  names: keep ? keep.names : ['Bleu', 'Rouge'],
+  wins: keep ? keep.wins : [0, 0],
+  face: keep ? keep.face : false,
+  img: keep && keep.img ? keep.img : [null, null],
+  champ: keep && keep.champ ? keep.champ : ['', ''],
+  vs: 8, score: [0, 0], turn: 1, active: 0,
+  bf: [{ ctrl: -1, scored: false }, { ctrl: -1, scored: false }],
+  msg: 'Partie lancée. Le joueur du bas commence.', warn: false
+});
+let S, hist = [];
+try { S = JSON.parse(localStorage.getItem(KEY)) } catch (e) {}
+if (!S || !S.bf) S = fresh();
+if (!S.img) S.img = [null, null];
+if (!S.champ) S.champ = ['', ''];
+const tint = ['rgba(29,95,168,.5),rgba(8,16,34,.75)', 'rgba(168,50,43,.5),rgba(34,8,8,.75)'];
+const base = ['linear-gradient(160deg,#2672c4,#1d5fa8 55%,#164a85)', 'linear-gradient(160deg,#c4433b,#a8322b 55%,#82231e)'];
+const DD = 'https://ddragon.leagueoflegends.com';
+const esc = t => String(t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const splash = id => DD + '/cdn/img/champion/splash/' + encodeURIComponent(id) + '_0.jpg';
+let champs = [['Ahri','Ahri'],['Annie','Annie'],['Azir','Azir'],['Darius','Darius'],['Draven','Draven'],['Ezreal','Ezreal'],['Garen','Garen'],['Irelia','Irelia'],['Jax','Jax'],['Jinx','Jinx'],['Kaisa',"Kai'Sa"],['LeeSin','Lee Sin'],['Leona','Leona'],['Lux','Lux'],['MasterYi','Maître Yi'],['MissFortune','Miss Fortune'],['Rumble','Rumble'],['Sett','Sett'],['Sivir','Sivir'],['Teemo','Teemo'],['Viktor','Viktor'],['Volibear','Volibear'],['Yasuo','Yasuo']];
+const CK = 'riftbound-champions-v1';
+const shown = [undefined, undefined];
+
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)) } catch (e) {} };
+const snap = () => { hist.push(JSON.stringify(S)); if (hist.length > 80) hist.shift() };
+const nm = p => S.names[p] || ('Joueur ' + (p + 1));
+const say = (t, w) => { S.msg = t; S.warn = !!w };
+const winner = () => [0, 1].find(p => S.score[p] >= S.vs && S.score[p] > S.score[1 - p]);
+let bumped = -1;
+
+function add(p, d) {
+  if (d < 0 && S.score[p] === 0) return;
+  snap(); S.score[p] += d; bumped = p;
+  say(nm(p) + (d > 0 ? ' gagne 1 point.' : ' perd 1 point.'));
+  done();
+}
+
+function conquer(b) {
+  const p = S.active, f = S.bf[b], o = S.bf[1 - b];
+  if (f.ctrl === p) { say(nm(p) + ' contrôle déjà ce champ de bataille.'); return render() }
+  snap(); f.ctrl = p;
+  if (f.scored) { say('Champ ' + (b + 1) + ' conquis, mais déjà marqué ce tour : pas de point.'); return done() }
+  f.scored = true;
+  if (S.score[p] === S.vs - 1 && !o.scored) {
+    say('Dernier point impossible par conquête : ' + nm(p) + ' pioche 1 carte à la place.', true);
+  } else { S.score[p]++; bumped = p; say(nm(p) + ' conquiert le champ ' + (b + 1) + ' : +1 point.') }
+  done();
+}
+
+function cycle(b) {
+  snap(); const f = S.bf[b];
+  f.ctrl = f.ctrl === -1 ? 0 : f.ctrl === 0 ? 1 : -1;
+  say('Champ ' + (b + 1) + ' : ' + (f.ctrl < 0 ? 'personne' : nm(f.ctrl)) + ' (sans point).');
+  done();
+}
+
+function endTurn() {
+  snap();
+  S.active = 1 - S.active; S.turn++;
+  S.bf.forEach(f => f.scored = false);
+  const p = S.active; let n = 0;
+  S.bf.forEach(f => { if (f.ctrl === p) { f.scored = true; n++ } });
+  S.score[p] += n; if (n) bumped = p;
+  say('Tour de ' + nm(p) + (n ? ' : il tient ' + n + ' champ' + (n > 1 ? 's' : '') + ', +' + n + ' point' + (n > 1 ? 's' : '') + '.' : '. Aucun champ tenu.'));
+  done();
+}
+
+function done() {
+  const t = S.score[0] === S.score[1] && S.score[0] >= S.vs;
+  if (t) say('Égalité à ' + S.score[0] + ' : personne ne gagne tant qu\'un joueur n\'est pas devant.', true);
+  save(); render();
+}
+
+function render() {
+  [0, 1].forEach(p => {
+    const n = $('n' + p); if (document.activeElement !== n) n.value = S.names[p];
+    const s = $('s' + p); s.textContent = S.score[p];
+    if (bumped === p) { s.classList.remove('bump'); void s.offsetWidth; s.classList.add('bump') }
+    $('w' + p).textContent = 'Manches ' + S.wins[p];
+    $('t' + p).hidden = S.active !== p;
+    $('pl' + p).classList.toggle('on', S.active === p);
+    const im = S.img[p] || (S.champ[p] ? splash(S.champ[p]) : null);
+    if (shown[p] !== im) {
+      shown[p] = im;
+      $('pl' + p).style.background = im ? 'linear-gradient(160deg,' + tint[p] + '),url("' + im + '") center 25%/cover,' + base[p] : '';
+    }
+    $('rm' + p).hidden = !im;
+    const sel = $('c' + p); if (document.activeElement !== sel) sel.value = S.champ[p] || '';
+    $('pp' + p).innerHTML = Array.from({ length: S.vs }, (_, i) =>
+      '<i class="pip' + (i < S.score[p] ? ' f' : '') + (i === S.vs - 1 ? ' last' : '') + '"></i>').join('');
+  });
+  bumped = -1;
+  $('turn').textContent = 'Tour ' + S.turn;
+  $('who').textContent = 'À ' + nm(S.active) + ' de jouer';
+  $('vs').textContent = S.vs;
+  $('bfs').innerHTML = S.bf.map((f, b) =>
+    '<div class="bf" data-c="' + f.ctrl + '"><h3>Champ de bataille ' + (b + 1) + '</h3>' +
+    '<p>Contrôle : <span class="ctl"></span></p>' +
+    '<p class="' + (f.scored ? 'done' : '') + '">' + (f.scored ? 'Marqué ce tour' : 'Pas encore marqué') + '</p>' +
+    '<button data-cq="' + b + '">Conquérir</button><button data-cy="' + b + '">Changer contrôle</button></div>').join('');
+  document.querySelectorAll('#bfs .ctl').forEach((el, b) => el.textContent = S.bf[b].ctrl < 0 ? 'personne' : nm(S.bf[b].ctrl));
+  const m = $('msg'); m.textContent = S.msg; m.classList.toggle('warn', S.warn);
+  $('undo').disabled = !hist.length;
+  $('face').checked = S.face;
+  $('board').classList.toggle('face', S.face);
+  const w = winner();
+  $('win').classList.toggle('show', w !== undefined);
+  if (w !== undefined) {
+    $('wt').textContent = 'Victoire de ' + nm(w);
+    $('wd').textContent = S.score[w] + ' à ' + S.score[1 - w] + ' en ' + S.turn + ' tours.';
+    $('wundo').disabled = !hist.length;
+  }
+}
+
+function undo() { if (!hist.length) return; S = JSON.parse(hist.pop()); say('Dernière action annulée.'); save(); render() }
+
+document.querySelectorAll('.pm').forEach(b => b.addEventListener('click', () => add(+b.dataset.p, +b.dataset.d)));
+$('bfs').addEventListener('click', e => {
+  const t = e.target.closest('button'); if (!t) return;
+  if (t.dataset.cq) conquer(+t.dataset.cq); else if (t.dataset.cy) cycle(+t.dataset.cy);
+});
+$('end').addEventListener('click', endTurn);
+$('undo').addEventListener('click', undo);
+$('wundo').addEventListener('click', undo);
+$('next').addEventListener('click', () => {
+  const w = winner(); if (w === undefined) return;
+  S.wins[w]++; const loser = 1 - w;
+  S = Object.assign(fresh(S), { active: loser, msg: 'Nouvelle manche : ' + nm(loser) + ' commence.' });
+  hist = []; save(); render();
+});
+let armed = 0;
+$('reset').addEventListener('click', () => {
+  const r = $('reset');
+  if (!armed) { r.textContent = 'Confirmer ?'; armed = setTimeout(() => { r.textContent = 'Nouvelle partie'; armed = 0 }, 3000); return }
+  clearTimeout(armed); armed = 0; r.textContent = 'Nouvelle partie';
+  snap(); S = fresh({ names: S.names, wins: [0, 0], face: S.face, img: S.img, champ: S.champ }); save(); render();
+});
+$('vm').addEventListener('click', () => { if (S.vs > 1) { snap(); S.vs--; say('Score de victoire : ' + S.vs + '.'); done() } });
+$('vp').addEventListener('click', () => { if (S.vs < 20) { snap(); S.vs++; say('Score de victoire : ' + S.vs + ' (effet de carte).'); done() } });
+$('face').addEventListener('change', e => { S.face = e.target.checked; save(); render() });
+[0, 1].forEach(p => $('n' + p).addEventListener('input', e => { S.names[p] = e.target.value.trim(); save(); render() }));
+document.querySelectorAll('[data-im]').forEach(inp => inp.addEventListener('change', () => {
+  const f = inp.files && inp.files[0], p = +inp.dataset.im; inp.value = '';
+  if (!f) return;
+  const url = URL.createObjectURL(f), img = new Image();
+  img.onload = () => {
+    const k = Math.min(1, 1000 / Math.max(img.width, img.height));
+    const c = document.createElement('canvas');
+    c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
+    c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+    URL.revokeObjectURL(url);
+    S.img[p] = c.toDataURL('image/jpeg', .8); S.champ[p] = '';
+    say('Image de fond choisie pour ' + nm(p) + '.'); save(); render();
+  };
+  img.onerror = () => { URL.revokeObjectURL(url); say('Image illisible, essaie un JPG ou un PNG.', true); render() };
+  img.src = url;
+}));
+document.querySelectorAll('[data-rm]').forEach(b => b.addEventListener('click', () => {
+  const p = +b.dataset.rm; S.img[p] = null; S.champ[p] = ''; say('Image retirée pour ' + nm(p) + '.'); save(); render();
+}));
+function fillSelects() {
+  const opts = '<option value="">Légende…</option>' + champs.map(([id, n]) => '<option value="' + esc(id) + '">' + esc(n) + '</option>').join('');
+  [0, 1].forEach(p => { $('c' + p).innerHTML = opts; $('c' + p).value = S.champ[p] || '' });
+}
+document.querySelectorAll('[data-ch]').forEach(sel => sel.addEventListener('change', () => {
+  const p = +sel.dataset.ch, id = sel.value;
+  S.champ[p] = id; S.img[p] = null;
+  const c = champs.find(x => x[0] === id);
+  say(id ? nm(p) + ' joue ' + (c ? c[1] : id) + '.' : 'Légende retirée pour ' + nm(p) + '.');
+  save(); render();
+}));
+async function loadChamps() {
+  try {
+    const c = JSON.parse(localStorage.getItem(CK));
+    if (c && c.list && Date.now() - c.at < 7 * 864e5) { champs = c.list; return fillSelects() }
+  } catch (e) {}
+  try {
+    const v = (await (await fetch(DD + '/api/versions.json')).json())[0];
+    const d = await (await fetch(DD + '/cdn/' + encodeURIComponent(v) + '/data/fr_FR/champion.json')).json();
+    const list = Object.values(d.data).map(c => [String(c.id), String(c.name)]).sort((a, b) => a[1].localeCompare(b[1], 'fr'));
+    if (list.length) { champs = list; try { localStorage.setItem(CK, JSON.stringify({ at: Date.now(), list })) } catch (e) {} }
+  } catch (e) {}
+  fillSelects();
+}
+fillSelects();
+loadChamps();
+render();
+}
+</script>
+</body>
+</html>
