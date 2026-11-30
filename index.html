@@ -66,8 +66,9 @@ input[type=text],select{min-height:44px;border-radius:10px;border:1px solid var(
 /* Partie */
 .app{height:100dvh;max-width:640px;margin:0 auto;display:grid;grid-template-rows:minmax(0,1fr) auto minmax(0,1fr)}
 .pl{--acc:var(--ink);container-type:size;position:relative;isolation:isolate;display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:6px;padding:12px 14px;color:var(--ink);cursor:pointer;touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;overflow:hidden}
-.pl[data-p="0"]{background:var(--grain),radial-gradient(110% 70% at 50% 100%,rgba(244,241,234,.07),transparent 65%),#0b0b0c;padding-bottom:max(12px,env(safe-area-inset-bottom))}
-.pl[data-p="1"]{--acc:var(--gold);background:var(--grain),radial-gradient(110% 70% at 50% 100%,rgba(212,175,90,.12),transparent 65%),#0b0b0c}
+.pl[data-p="0"]{padding-bottom:max(12px,env(safe-area-inset-bottom))}
+.pl[data-c="0"]{background:var(--grain),radial-gradient(110% 70% at 50% 100%,rgba(244,241,234,.07),transparent 65%),#0b0b0c}
+.pl[data-c="1"]{--acc:var(--gold);background:var(--grain),radial-gradient(110% 70% at 50% 100%,rgba(212,175,90,.12),transparent 65%),#0b0b0c}
 .face .pl[data-p="1"]{transform:rotate(180deg);padding-bottom:max(12px,env(safe-area-inset-top))}
 .app:not(.face) .pl[data-p="1"]{padding-top:max(12px,env(safe-area-inset-top))}
 .top{display:flex;align-items:center;gap:8px;text-shadow:0 1px 8px rgba(0,0,0,.8)}
@@ -104,7 +105,7 @@ input[type=text],select{min-height:44px;border-radius:10px;border:1px solid var(
 .hist i.p::before{content:"";width:28%;height:28%;transform:rotate(45deg);border:1.5px solid var(--gold)}
 .hist i:last-child{border-color:var(--gold);box-shadow:0 0 10px rgba(212,175,90,.35)}
 .pl{--g:linear-gradient(180deg,#ffffff 0%,#f7f3ea 40%,#cfc7b6 52%,#f1ece2 63%,#ffffff 100%);--e1:#d9d2c3;--e2:#b9b1a1;--e3:#958d7e}
-.pl[data-p="1"]{--g:linear-gradient(180deg,#fff4cc 0%,#f4d98d 36%,#cfa64e 52%,#eecb79 64%,#fff1c0 100%);--e1:#d8b05a;--e2:#b48a35;--e3:#8a6624}
+.pl[data-c="1"]{--g:linear-gradient(180deg,#fff4cc 0%,#f4d98d 36%,#cfa64e 52%,#eecb79 64%,#fff1c0 100%);--e1:#d8b05a;--e2:#b48a35;--e3:#8a6624}
 .sc{font:800 clamp(72px,min(66cqh,48cqi),280px)/1 Cinzel,serif;text-align:center;min-width:1.2ch;padding:0 .04em;color:transparent;
   background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .3 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),var(--g);
   background-size:140px 140px,100% 100%;-webkit-background-clip:text;background-clip:text;
@@ -193,7 +194,7 @@ input[type=text],select{min-height:44px;border-radius:10px;border:1px solid var(
 </main>
 
 <div class="app" id="app" hidden>
-  <section class="pl" data-p="1" id="pl1" aria-label="Joueur du haut : touche à droite pour +1, à gauche pour −1">
+  <section class="pl" data-p="1" data-c="1" id="pl1" aria-label="Joueur du haut : touche à droite pour +1, à gauche pour −1">
     <div class="art" id="a1" aria-hidden="true"><i class="dia"><b id="i1"></b></i><span class="lname" id="l1"></span></div>
     <div class="top"><span class="nm" id="d1"></span><span class="chip" id="w1"></span><div class="xp"><button data-xp="1" data-d="-1" aria-label="Retirer 1 XP">−</button><span><small>XP</small><b id="x1">0</b></span><button data-xp="1" data-d="1" aria-label="Ajouter 1 XP">+</button></div></div>
     <div class="mid"><div class="side"><i class="frm" id="f1" aria-hidden="true"></i><div class="sc" id="s1">0</div><div class="pips" id="pp1"></div></div></div>
@@ -205,7 +206,7 @@ input[type=text],select{min-height:44px;border-radius:10px;border:1px solid var(
     <div class="info" id="info" role="status" aria-live="polite"></div>
     <button id="menu">Menu</button>
   </div>
-  <section class="pl" data-p="0" id="pl0" aria-label="Joueur du bas : touche à droite pour +1, à gauche pour −1">
+  <section class="pl" data-p="0" data-c="0" id="pl0" aria-label="Joueur du bas : touche à droite pour +1, à gauche pour −1">
     <div class="art" id="a0" aria-hidden="true"><i class="dia"><b id="i0"></b></i><span class="lname" id="l0"></span></div>
     <div class="top"><span class="nm" id="d0"></span><span class="chip" id="w0"></span><div class="xp"><button data-xp="0" data-d="-1" aria-label="Retirer 1 XP">−</button><span><small>XP</small><b id="x0">0</b></span><button data-xp="0" data-d="1" aria-label="Ajouter 1 XP">+</button></div></div>
     <div class="mid"><div class="side"><i class="frm" id="f0" aria-hidden="true"></i><div class="sc" id="s0">0</div><div class="pips" id="pp0"></div></div></div>
@@ -384,6 +385,7 @@ function done() {
 function render() {
   if (!S) return;
   $('app').classList.toggle('face', P.face);
+  [0, 1].forEach(p => $('pl' + p).dataset.c = P.sw ? 1 - p : p);
   [0, 1].forEach(p => {
     $('d' + p).textContent = nm(p);
     const n = $('n' + p); if (document.activeElement !== n) n.value = P.names[p];
@@ -470,9 +472,9 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape') $('sheet').c
 $('toHome').addEventListener('click', () => showView('home'));
 $('swap').addEventListener('click', () => {
   const r = a => a.reverse();
-  [P.names, P.img, P.champ].forEach(r); [S.score, S.xp, S.wins, S.log].forEach(r);
-  S.games.forEach(g => { g.s.reverse(); g.w = 1 - g.w });
-  hist = hist.map(j => { const o = JSON.parse(j); [o.score, o.xp, o.wins, o.log || []].forEach(r); o.games.forEach(g => { g.s.reverse(); g.w = 1 - g.w }); return JSON.stringify(o) });
+  const flip = o => { [o.score, o.xp, o.wins, o.log || []].forEach(r); (o.games || []).forEach(g => { g.s.reverse(); if (g.log) g.log.reverse(); g.w = 1 - g.w }) };
+  [P.names, P.img, P.champ, P.art].forEach(r); P.sw = !P.sw;
+  flip(S); hist = hist.map(j => { const o = JSON.parse(j); flip(o); return JSON.stringify(o) });
   shown[0] = shown[1] = undefined; saveP(); say('Joueurs inversés.'); saveS(); render(); $('sheet').classList.remove('show');
 });
 $('restart').addEventListener('click', () => arm($('restart'), () => { snap(); S.score = [0, 0]; S.xp = [0, 0]; S.log = [[], []]; say('Manche recommencée.'); done(); $('sheet').classList.remove('show') }));
