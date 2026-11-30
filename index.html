@@ -32,7 +32,24 @@ input[type=text],select{min-height:44px;border-radius:10px;border:1px solid var(
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.row>*{flex:1 1 auto}
 
 /* Accueil */
-.home{max-width:560px;margin:0 auto;padding:0 16px max(24px,env(safe-area-inset-bottom));display:grid;gap:16px}
+.home{max-width:560px;margin:0 auto;padding:0 16px calc(96px + env(safe-area-inset-bottom));display:grid;gap:16px}
+.pane{display:grid;gap:16px}
+.home.nohero{padding-top:max(20px,env(safe-area-inset-top))}
+.tabs{position:fixed;left:0;right:0;bottom:0;z-index:4;max-width:560px;margin:0 auto;display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding:6px 8px max(8px,env(safe-area-inset-bottom));background:rgba(10,10,11,.94);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border-top:1px solid var(--hair)}
+.tabs button{border:0;background:none;display:grid;justify-items:center;gap:3px;min-height:56px;padding:4px;font-size:12px;font-weight:600;color:var(--mut)}
+.tabs svg{width:24px;height:24px}
+.tabs button[aria-current=page]{color:var(--gold2)}
+.tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.tile{background:var(--card2);border-radius:12px;padding:12px 14px;display:grid;gap:2px}
+.tile b{font:800 28px/1.1 Cinzel,serif;color:var(--gold2)}
+.tile span{font-size:13px;color:var(--mut)}
+.bars{display:grid;gap:12px}
+.sbar{display:grid;gap:5px}
+.sbar .lab{display:flex;justify-content:space-between;gap:10px;font-size:15px}
+.sbar .lab span{color:var(--mut);white-space:nowrap;font-size:13px}
+.track{height:8px;border-radius:99px;background:var(--card2);overflow:hidden}
+.track i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--gold),var(--gold2))}
+.card h3{margin:4px 0 0;font:700 17px Cinzel,serif;color:var(--gold2)}
 .hero{position:relative;overflow:hidden;margin:0 -16px;padding:max(40px,env(safe-area-inset-top)) 20px 30px;background:radial-gradient(90% 120% at 85% 0%,rgba(212,175,90,.16),transparent 60%),var(--grain),var(--bg);border-bottom:1px solid var(--hair)}
 .hero::after{content:'';position:absolute;right:-30px;top:50%;width:150px;height:150px;border:1px solid var(--hair);transform:translateY(-50%) rotate(45deg);outline:1px solid rgba(212,175,90,.18);outline-offset:14px}
 .hero h1{position:relative;z-index:1;margin:0;font:800 clamp(32px,9vw,48px)/1.05 Cinzel,serif;color:var(--ink)}
@@ -52,6 +69,7 @@ input[type=text],select{min-height:44px;border-radius:10px;border:1px solid var(
 .flist{display:grid;gap:8px}
 .fbtn{display:flex;justify-content:space-between;align-items:center;min-height:56px;text-align:left;font-size:17px}
 .fbtn span{color:var(--mut);font-weight:500;font-size:14px;white-space:nowrap}
+.fbtn .fname{color:var(--ink);font-weight:600;font-size:17px;white-space:normal}
 .mlist{list-style:none;margin:0;padding:0;display:grid;gap:8px}
 .mitem{background:var(--card2);border-radius:12px;padding:12px;display:grid;gap:4px}
 .mtop{display:flex;justify-content:space-between;gap:8px;font-size:13px;color:var(--mut)}
@@ -125,8 +143,10 @@ input[type=text],select{min-height:44px;border-radius:10px;border:1px solid var(
 .xp small{display:block;font-size:11px;font-weight:700;color:var(--gold)}
 .xp b{font:800 19px Cinzel,serif}
 .bar{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:8px;align-items:center;padding:6px 8px;background:var(--grain),var(--bg);border-block:1px solid var(--hair)}
-.info{text-align:center;font-size:13px;line-height:1.25;color:var(--mut);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.info.warn{color:var(--gold2);font-weight:600}
+.info{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.orn{justify-self:center;width:min(100%,150px);height:26px;color:var(--gold)}
+.cbtn{display:flex;align-items:center;gap:8px;padding:0 18px;color:var(--gold2);border-color:var(--hair)}
+.cbtn svg{width:16px;height:16px}
 
 /* Fenêtres */
 .ov{position:fixed;inset:0;display:none;place-items:center;background:rgba(10,12,16,.75);padding:16px;z-index:5}
@@ -146,6 +166,21 @@ input[type=text],select{min-height:44px;border-radius:10px;border:1px solid var(
 .chk{display:flex;align-items:center;gap:10px;min-height:44px}
 .chk input{width:22px;height:22px}
 .legal{font-size:12px!important}
+.mhead{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.mhead h2{font-size:26px}
+.grp{display:grid;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--card2)}
+.mi{display:flex;align-items:center;gap:12px;min-height:54px;border:0;border-radius:0;padding:8px 16px;text-align:left;font-size:16px;background:none;flex-wrap:wrap}
+.mi+.mi{border-top:1px solid var(--line)}
+.mi svg{width:20px;height:20px;color:var(--gold);flex:none}
+.mi small{flex-basis:100%;margin-top:-6px;font-size:12px;font-weight:500;color:var(--mut)}
+.mi.danger{color:#e9a297}
+#rec button.danger{color:#e9a297;border-color:rgba(233,162,151,.35)}
+.grp summary{min-height:54px;display:flex;align-items:center;padding:0 16px;font-weight:600;cursor:pointer;list-style:none}
+.grp summary::-webkit-details-marker{display:none}
+.grp summary::after{content:"";margin-left:auto;width:8px;height:8px;border-right:1.5px solid var(--gold);border-bottom:1.5px solid var(--gold);transform:rotate(45deg);transition:transform .15s}
+.grp[open] summary::after{transform:rotate(225deg)}
+.opts{display:grid;gap:12px;padding:0 14px 14px}
+.who label{display:grid;gap:6px;font-size:13px;color:var(--mut)}
 .pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));grid-auto-rows:min-content;gap:8px;max-height:min(52dvh,440px);overflow-y:auto;padding:2px;align-content:start}
 .pc{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;height:auto;min-height:52px;padding:10px 6px;font-size:13px;line-height:1.2}
 .pc span{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -169,6 +204,7 @@ input[type=text],select{min-height:44px;border-radius:10px;border:1px solid var(
 <main class="home" id="home">
   <header class="hero"><h1>Compteur Riftbound</h1><p>Score, manches et carnet de matchs</p></header>
 
+  <div class="pane" id="t-home">
   <section class="card resume" id="resume" hidden>
     <h2>Partie en cours</h2>
     <p id="rinfo"></p>
@@ -188,9 +224,17 @@ input[type=text],select{min-height:44px;border-radius:10px;border:1px solid var(
     <label>Enregistrer dans<select id="hf"></select></label>
     <button class="main big" id="start">Lancer la partie</button>
   </section>
-
-  <section class="card" id="rec"></section>
+  </div>
+  <div class="pane" id="t-rec" hidden><section class="card" id="rec"></section></div>
+  <div class="pane" id="t-stats" hidden><section class="card" id="stats"></section></div>
   <p class="note">Les parties sont enregistrées sur cet appareil, dans ce navigateur.</p>
+  <p class="note legal ddsel">Projet de fan non officiel. Compteur Riftbound n'est pas approuvé par Riot Games et ne reflète pas les opinions de Riot Games ni de quiconque officiellement impliqué dans la production ou la gestion de ses propriétés. Riot Games et toutes les propriétés associées sont des marques ou des marques déposées de Riot Games, Inc. Illustrations chargées depuis Data Dragon (Riot Games).</p>
+
+  <nav class="tabs" aria-label="Sections">
+    <button data-tab="home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l9.5 9.5-9.5 9.5L2.5 12z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M12 8l4 4-4 4-4-4z" fill="currentColor"/></svg>Accueil</button>
+    <button data-tab="rec"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h12M8 12h12M8 18h12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><path d="M4 4.5l1.5 1.5L4 7.5 2.5 6zM4 10.5l1.5 1.5L4 13.5 2.5 12zM4 16.5l1.5 1.5L4 19.5 2.5 18z" fill="currentColor"/></svg>Matchs</button>
+    <button data-tab="stats"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V12M10 20V5M16 20V9M22 20H2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>Stats</button>
+  </nav>
 </main>
 
 <div class="app" id="app" hidden>
@@ -199,10 +243,11 @@ input[type=text],select{min-height:44px;border-radius:10px;border:1px solid var(
     <div class="top"><span class="nm" id="d1"></span><span class="chip" id="w1"></span><div class="xp"><button data-xp="1" data-d="-1" aria-label="Retirer 1 XP">−</button><span><small>XP</small><b id="x1">0</b></span><button data-xp="1" data-d="1" aria-label="Ajouter 1 XP">+</button></div></div>
     <div class="mid"><div class="side"><i class="frm" id="f1" aria-hidden="true"></i><div class="sc" id="s1">0</div><div class="pips" id="pp1"></div></div></div>
     <div class="hist" id="h1" aria-label="Historique des points"></div>
-    <div class="acts"><button data-pt="1" data-t="c"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 14.5V1.5M4 2.5h8.5l-2.2 3.2 2.2 3.2H4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/></svg>Conquête</button><button data-pt="1" data-t="h"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.5l5.5 2.2v4.1c0 3.3-2.5 5.6-5.5 6.7-3-1.1-5.5-3.4-5.5-6.7V3.7z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>Tenue</button><button data-pt="1" data-t="a"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1l1.8 5.2L15 8l-5.2 1.8L8 15l-1.8-5.2L1 8l5.2-1.8z" fill="currentColor"/></svg>Capacité</button></div>
+    <div class="acts"><button data-pt="1" data-t="c"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 14.5V1.5M4 2.5h8.5l-2.2 3.2 2.2 3.2H4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/></svg>Conquer</button><button data-pt="1" data-t="h"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.5l5.5 2.2v4.1c0 3.3-2.5 5.6-5.5 6.7-3-1.1-5.5-3.4-5.5-6.7V3.7z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>Hold</button><button data-pt="1" data-t="a"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1l1.8 5.2L15 8l-5.2 1.8L8 15l-1.8-5.2L1 8l5.2-1.8z" fill="currentColor"/></svg>Capacité</button></div>
   </section>
   <div class="bar">
-    <button id="undo">Annuler</button>
+    <button class="cbtn" id="concede"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 14.5V1.5M4 2.5h8.5l-2.2 3.2 2.2 3.2H4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/></svg>Concéder</button>
+    <svg class="orn" viewBox="0 0 150 26" aria-hidden="true"><defs><linearGradient id="ol" gradientUnits="userSpaceOnUse" x1="4" x2="56" y1="0" y2="0"><stop offset="0" stop-color="#d4af5a" stop-opacity="0"/><stop offset="1" stop-color="#d4af5a"/></linearGradient><linearGradient id="or" gradientUnits="userSpaceOnUse" x1="146" x2="94" y1="0" y2="0"><stop offset="0" stop-color="#d4af5a" stop-opacity="0"/><stop offset="1" stop-color="#d4af5a"/></linearGradient></defs><path d="M4 13H54" stroke="url(#ol)" stroke-width="1"/><path d="M96 13H146" stroke="url(#or)" stroke-width="1"/><path d="M4 16H44" stroke="url(#ol)" stroke-width=".5" stroke-opacity=".6"/><path d="M106 16H146" stroke="url(#or)" stroke-width=".5" stroke-opacity=".6"/><path d="M56 9l4 4-4 4M94 9l-4 4 4 4" fill="none" stroke="#d4af5a" stroke-width="1"/><path d="M75 2l11 11-11 11-11-11z" fill="#0a0a0b" stroke="#d4af5a" stroke-width="1"/><path d="M75 6.5l6.5 6.5-6.5 6.5-6.5-6.5z" fill="none" stroke="#f0d58c" stroke-width=".6" stroke-opacity=".7"/><path d="M75 10l3 3-3 3-3-3z" fill="#f0d58c"/><circle cx="48" cy="13" r="1.1" fill="#d4af5a"/><circle cx="102" cy="13" r="1.1" fill="#d4af5a"/></svg>
     <div class="info" id="info" role="status" aria-live="polite"></div>
     <button id="menu">Menu</button>
   </div>
@@ -211,32 +256,37 @@ input[type=text],select{min-height:44px;border-radius:10px;border:1px solid var(
     <div class="top"><span class="nm" id="d0"></span><span class="chip" id="w0"></span><div class="xp"><button data-xp="0" data-d="-1" aria-label="Retirer 1 XP">−</button><span><small>XP</small><b id="x0">0</b></span><button data-xp="0" data-d="1" aria-label="Ajouter 1 XP">+</button></div></div>
     <div class="mid"><div class="side"><i class="frm" id="f0" aria-hidden="true"></i><div class="sc" id="s0">0</div><div class="pips" id="pp0"></div></div></div>
     <div class="hist" id="h0" aria-label="Historique des points"></div>
-    <div class="acts"><button data-pt="0" data-t="c"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 14.5V1.5M4 2.5h8.5l-2.2 3.2 2.2 3.2H4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/></svg>Conquête</button><button data-pt="0" data-t="h"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.5l5.5 2.2v4.1c0 3.3-2.5 5.6-5.5 6.7-3-1.1-5.5-3.4-5.5-6.7V3.7z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>Tenue</button><button data-pt="0" data-t="a"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1l1.8 5.2L15 8l-5.2 1.8L8 15l-1.8-5.2L1 8l5.2-1.8z" fill="currentColor"/></svg>Capacité</button></div>
+    <div class="acts"><button data-pt="0" data-t="c"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 14.5V1.5M4 2.5h8.5l-2.2 3.2 2.2 3.2H4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/></svg>Conquer</button><button data-pt="0" data-t="h"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.5l5.5 2.2v4.1c0 3.3-2.5 5.6-5.5 6.7-3-1.1-5.5-3.4-5.5-6.7V3.7z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>Hold</button><button data-pt="0" data-t="a"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1l1.8 5.2L15 8l-5.2 1.8L8 15l-1.8-5.2L1 8l5.2-1.8z" fill="currentColor"/></svg>Capacité</button></div>
   </section>
 </div>
 
 <div class="ov" id="sheet" role="dialog" aria-modal="true" aria-labelledby="mt">
   <div class="box">
-    <div class="row"><h2 id="mt" style="font-size:26px">Menu</h2><button id="close" style="flex:0 0 auto">Fermer</button></div>
-    <button id="toHome">Retour à l'accueil (la partie est gardée)</button>
-    <button id="swap">Inverser les joueurs (haut ↔ bas)</button>
-    <button id="chg">Changer de légende</button>
-    <div class="who" data-p="0">
-      <h3>Joueur du bas</h3>
-      <input type="text" id="n0" maxlength="20" aria-label="Nom du joueur du bas">
-      <div class="row"><label class="lbl">Importer une image<input class="vh" type="file" accept="image/*" data-im="0"></label><button id="rm0" data-rm="0">Retirer l'image</button></div>
+    <div class="mhead"><h2 id="mt">Menu</h2><button id="close">Fermer</button></div>
+    <div class="grp">
+      <button class="mi" id="swap"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 2v12M5 2L2.5 4.5M5 2l2.5 2.5M11 14V2M11 14l-2.5-2.5M11 14l2.5-2.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>Inverser les joueurs</button>
+      <button class="mi" id="chg"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.5L14.5 8 8 14.5 1.5 8z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>Changer de légende</button>
     </div>
-    <div class="who" data-p="1">
-      <h3>Joueur du haut</h3>
-      <input type="text" id="n1" maxlength="20" aria-label="Nom du joueur du haut">
-      <div class="row"><label class="lbl">Importer une image<input class="vh" type="file" accept="image/*" data-im="1"></label><button id="rm1" data-rm="1">Retirer l'image</button></div>
+    <details class="grp">
+      <summary>Réglages</summary>
+      <div class="opts">
+        <div class="who" data-p="0">
+          <label>Joueur du bas<input type="text" id="n0" maxlength="20"></label>
+          <div class="row"><label class="lbl">Image perso<input class="vh" type="file" accept="image/*" data-im="0"></label><button id="rm0" data-rm="0">Retirer</button></div>
+        </div>
+        <div class="who" data-p="1">
+          <label>Joueur du haut<input type="text" id="n1" maxlength="20"></label>
+          <div class="row"><label class="lbl">Image perso<input class="vh" type="file" accept="image/*" data-im="1"></label><button id="rm1" data-rm="1">Retirer</button></div>
+        </div>
+        <label class="chk"><input type="checkbox" id="face"> Joueur du haut retourné</label>
+        <div class="stp">Score de victoire <button id="vm" aria-label="Baisser le score de victoire">−</button><b id="vs">8</b><button id="vp" aria-label="Monter le score de victoire">+</button></div>
+      </div>
+    </details>
+    <div class="grp">
+      <button class="mi" id="toHome">Retour à l'accueil<small>La partie est gardée</small></button>
+      <button class="mi" id="restart">Recommencer la manche</button>
+      <button class="mi danger" id="quit">Quitter sans enregistrer</button>
     </div>
-    <label class="chk"><input type="checkbox" id="face"> Face à face (le joueur du haut est retourné)</label>
-    <div class="stp">Score de victoire <button id="vm" aria-label="Baisser le score de victoire">−</button><b id="vs">8</b><button id="vp" aria-label="Monter le score de victoire">+</button></div>
-    <button id="restart">Recommencer la manche</button>
-    <button id="quit">Abandonner la partie (sans enregistrer)</button>
-    <p>Ajoute tes points avec Conquête, Tenue ou Capacité ; touche la moitié gauche de ton panneau pour retirer 1 point. Victoire à 8 en 1v1 avec strictement plus de points que l'adversaire. La partie est enregistrée à la fin du match.</p>
-    <p class="legal ddsel">Projet de fan non officiel. Compteur Riftbound n'est pas approuvé par Riot Games et ne reflète pas les opinions de Riot Games ni de quiconque officiellement impliqué dans la production ou la gestion de ses propriétés. Riot Games et toutes les propriétés associées sont des marques ou des marques déposées de Riot Games, Inc. Illustrations chargées depuis Data Dragon (Riot Games).</p>
   </div>
 </div>
 
@@ -254,6 +304,15 @@ input[type=text],select{min-height:44px;border-radius:10px;border:1px solid var(
       <div class="agwrap" id="ag"></div>
       <button id="pback">← Autre légende</button>
     </div>
+  </div>
+</div>
+
+<div class="ov" id="cdlg" role="dialog" aria-modal="true" aria-labelledby="cdt">
+  <div class="box">
+    <h2 id="cdt">Qui concède ?</h2>
+    <p id="cdinfo"></p>
+    <div class="row"><button class="main" id="cd0"></button><button class="main" id="cd1"></button></div>
+    <button id="cdno">Annuler</button>
   </div>
 </div>
 
@@ -284,7 +343,7 @@ if (!P.art) P.art = [null, null];
 let DB = Object.assign({ folders: DEF_F.slice(), matches: [] }, load(K_DB, {}));
 let S = load(K_M, null), hist = [], openF = null, bumped = -1;
 if (S && !S.log) S.log = [[], []];
-const ICON = {"c": "<svg viewBox=\"0 0 16 16\" aria-hidden=\"true\"><path d=\"M4 14.5V1.5M4 2.5h8.5l-2.2 3.2 2.2 3.2H4\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/></svg>", "h": "<svg viewBox=\"0 0 16 16\" aria-hidden=\"true\"><path d=\"M8 1.5l5.5 2.2v4.1c0 3.3-2.5 5.6-5.5 6.7-3-1.1-5.5-3.4-5.5-6.7V3.7z\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linejoin=\"round\"/></svg>", "a": "<svg viewBox=\"0 0 16 16\" aria-hidden=\"true\"><path d=\"M8 1l1.8 5.2L15 8l-5.2 1.8L8 15l-1.8-5.2L1 8l5.2-1.8z\" fill=\"currentColor\"/></svg>"}, TNAME = { c: 'conquête', h: 'tenue', a: 'capacité', p: 'point' };
+const ICON = {"c": "<svg viewBox=\"0 0 16 16\" aria-hidden=\"true\"><path d=\"M4 14.5V1.5M4 2.5h8.5l-2.2 3.2 2.2 3.2H4\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/></svg>", "h": "<svg viewBox=\"0 0 16 16\" aria-hidden=\"true\"><path d=\"M8 1.5l5.5 2.2v4.1c0 3.3-2.5 5.6-5.5 6.7-3-1.1-5.5-3.4-5.5-6.7V3.7z\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linejoin=\"round\"/></svg>", "a": "<svg viewBox=\"0 0 16 16\" aria-hidden=\"true\"><path d=\"M8 1l1.8 5.2L15 8l-5.2 1.8L8 15l-1.8-5.2L1 8l5.2-1.8z\" fill=\"currentColor\"/></svg>"}, TNAME = { c: 'conquer', h: 'hold', a: 'capacité', p: 'point' };
 const shown = [undefined, undefined];
 const splash = id => DD + '/cdn/img/champion/loading/' + encodeURIComponent(id) + '_0.jpg';
 // Légendes jouables de Riftbound (Origins, Proving Grounds, Spiritforged, Unleashed, Vendetta, Radiance) — identifiants Data Dragon
@@ -311,48 +370,149 @@ function showView(v) {
   if (v === 'home') renderHome(); else render();
   window.scrollTo(0, 0);
 }
+let tab = 'home', statF = '', statP = '';
+function genDemo() {
+  const R = n => Math.floor(Math.random() * n), pick = a => a[R(a.length)];
+  const people = ['Kylian', 'Max', 'Léa', 'Hugo', 'Inès', 'Tom'];
+  const types = () => { const x = Math.random(); return x < .5 ? 'c' : x < .85 ? 'h' : 'a' };
+  const now = Date.now(), out = [];
+  champs.forEach(([id]) => {
+    for (let i = 0; i < 5; i++) {
+      const fmt = Math.random() < .5 ? 1 : 3, need = fmt === 3 ? 2 : 1;
+      const a = pick(people); let b = pick(people); while (b === a) b = pick(people);
+      let opp = pick(champs)[0]; while (opp === id) opp = pick(champs)[0];
+      const wins = [0, 0], games = [];
+      while (wins[0] < need && wins[1] < need) {
+        const w = R(2), los = R(8), s = [0, 0]; s[w] = 8; s[1 - w] = los;
+        const g = { s, w, log: [Array.from({ length: s[0] }, types), Array.from({ length: s[1] }, types)] };
+        if (Math.random() < .12) { g.c = 1 - w; g.s[w] = 3 + R(5); g.s[1 - w] = R(g.s[w]); g.log = [Array.from({ length: g.s[0] }, types), Array.from({ length: g.s[1] }, types)] }
+        games.push(g); wins[w]++;
+      }
+      const d = now - R(90 * 864e5);
+      out.push({ id: 'demo-' + id + '-' + i + '-' + d, date: d, dur: (15 + R(35)) * 60000, folder: 'Démo', fmt, names: [a, b], champs: [id, opp], games, wins, winner: wins[0] >= need ? 0 : 1, demo: true });
+    }
+  });
+  if (!DB.folders.includes('Démo')) DB.folders.push('Démo');
+  DB.matches = DB.matches.concat(out).sort((x, y) => y.date - x.date); saveDB();
+}
+function setTab(t) { tab = t; renderHome(); window.scrollTo(0, 0) }
+document.querySelectorAll('[data-tab]').forEach(b => b.addEventListener('click', () => setTab(b.dataset.tab)));
+function renderStats() {
+  const low = s => String(s || '').trim().toLowerCase();
+  const inF = DB.matches.filter(m => !statF || under(m.folder, statF));
+  const people = {}; inF.forEach(m => m.names.forEach(n => { if (n && !people[low(n)]) people[low(n)] = n }));
+  if (statP && !people[low(statP)]) statP = '';
+  const me = low(statP);
+  const side = m => me ? m.names.findIndex(n => low(n) === me) : -1;
+  const ms = me ? inF.filter(m => side(m) >= 0) : inF;
+  const fo = folderOpts(statF, 'Tous les dossiers');
+  const po = '<option value="">Tous les joueurs</option>' + Object.values(people).sort((a, b) => a.localeCompare(b, 'fr')).map(n => '<option' + (low(n) === me ? ' selected' : '') + '>' + esc(n) + '</option>').join('');
+  let out = '<h2>' + (me ? 'Stats de ' + esc(people[me]) : 'Statistiques') + '</h2><div class="two"><select id="sp" aria-label="Joueur">' + po + '</select><select id="sf" aria-label="Dossier">' + fo + '</select></div>';
+  if (!ms.length) { $('stats').innerHTML = out + '<p class="empty">Termine une partie pour voir les statistiques ici.</p>'; return }
+  const tile = (v, l) => '<div class="tile"><b>' + v + '</b><span>' + l + '</span></div>';
+  const pct = (v, n) => n ? Math.round(v / n * 100) : 0;
+  const durs = ms.filter(m => m.dur > 0).map(m => m.dur);
+  const avg = durs.length ? Math.round(durs.reduce((a, b) => a + b, 0) / durs.length / 60000) : null;
+  const avgTxt = avg === null ? '–' : avg < 1 ? '< 1 min' : avg + ' min';
+  const bar = (n, j, v, extra) => { const r = pct(v, j); return '<div class="sbar"><div class="lab">' + esc(n) + '<span>' + v + ' V – ' + (j - v) + ' D · ' + r + ' %' + (extra || '') + '</span></div><div class="track"><i style="width:' + r + '%"></i></div></div>' };
+  const agg = (keyOf, winOf) => { const t = {}; ms.forEach(m => [0, 1].forEach(p => { const k = keyOf(m, p); if (!k) return; const e = t[low(k)] || (t[low(k)] = { n: k, j: 0, v: 0 }); e.j++; if (winOf(m, p)) e.v++ })); return Object.values(t).sort((a, b) => b.j - a.j || b.v - a.v) };
+  const bars = list => '<div class="bars">' + list.slice(0, 12).map(e => bar(e.n, e.j, e.v)).join('') + '</div>';
+  const ty = { c: 0, h: 0, a: 0, p: 0 };
+  const count = l => (l || []).forEach(t => { if (t in ty) ty[t]++ });
+  if (me) {
+    const V = ms.filter(m => m.winner === side(m)).length;
+    let gw = 0, gl = 0, pts = 0, ab = 0; const abAt = [];
+    ms.forEach(m => { const p = side(m); m.games.forEach(g => { g.w === p ? gw++ : gl++; pts += g.s[p]; if (g.log) count(g.log[p]); if (g.c === p) { ab++; abAt.push(g.s[p] + '–' + g.s[1 - p]) } }) });
+    out += '<div class="tiles">' + tile(ms.length, 'match' + (ms.length > 1 ? 's' : '')) + tile(pct(V, ms.length) + ' %', V + ' victoire' + (V > 1 ? 's' : '')) +
+      tile(gw + '–' + gl, 'manches gagnées–perdues') + tile(pts, 'points marqués') + tile(avgTxt, 'durée moyenne') + tile(ab, 'abandon' + (ab > 1 ? 's' : '')) + '</div>';
+    const mine = agg((m, p) => p === side(m) && m.champs && m.champs[p] ? cname(m.champs[p]) : '', (m, p) => m.winner === p);
+    out += '<h3>Ses légendes</h3>' + (mine.length ? bars(mine) : '<p class="empty">Aucune légende enregistrée.</p>');
+    out += '<h3>Contre les adversaires</h3>' + bars(agg((m, p) => p !== side(m) ? m.names[p] : '', (m, p) => m.winner !== p));
+    const vs = agg((m, p) => p !== side(m) && m.champs && m.champs[p] ? cname(m.champs[p]) : '', (m, p) => m.winner !== p);
+    if (vs.length) out += '<h3>Contre les légendes</h3>' + bars(vs);
+    if (ab) out += '<h3>Ses abandons</h3><p class="note">Au score de ' + abAt.slice(0, 10).map(esc).join(', ') + (abAt.length > 10 ? '…' : '') + '</p>';
+  } else {
+    const games = ms.reduce((n, m) => n + m.games.length, 0);
+    const pts = ms.reduce((n, m) => n + m.games.reduce((k, g) => k + g.s[0] + g.s[1], 0), 0);
+    out += '<div class="tiles">' + tile(ms.length, 'match' + (ms.length > 1 ? 's' : '') + ' joué' + (ms.length > 1 ? 's' : '')) + tile(games, 'manche' + (games > 1 ? 's' : '')) + tile(pts, 'points marqués') + tile(avgTxt, 'durée moyenne') + '</div>';
+    out += '<h3>Joueurs</h3>' + bars(agg((m, p) => m.names[p], (m, p) => m.winner === p));
+    const ab = {}; ms.forEach(m => m.games.forEach(g => { if (g.c === undefined) return; const k = m.names[g.c], e = ab[low(k)] || (ab[low(k)] = { n: k, c: 0, at: [] }); e.c++; e.at.push(g.s[g.c] + '–' + g.s[1 - g.c]) }));
+    const abl = Object.values(ab).sort((a, b) => b.c - a.c);
+    if (abl.length) out += '<h3>Abandons</h3><div class="bars">' + abl.map(e => '<div class="sbar"><div class="lab">' + esc(e.n) + '<span>' + e.c + ' abandon' + (e.c > 1 ? 's' : '') + '</span></div><p class="note">Au score de ' + e.at.slice(0, 6).map(esc).join(', ') + (e.at.length > 6 ? '…' : '') + '</p></div>').join('') + '</div>';
+    const leg = agg((m, p) => m.champs && m.champs[p] ? cname(m.champs[p]) : '', (m, p) => m.winner === p);
+    out += '<h3>Légendes</h3>' + (leg.length ? bars(leg) : '<p class="empty">Les légendes seront comptées à partir des prochains matchs.</p>');
+    ms.forEach(m => m.games.forEach(g => (g.log || []).forEach(count)));
+  }
+  const tot = ty.c + ty.h + ty.a + ty.p;
+  if (tot) out += '<h3>' + (me ? 'Origine de ses points' : 'Origine des points') + '</h3><div class="bars">' + [['c', 'Conquer'], ['h', 'Hold'], ['a', 'Capacité'], ['p', 'Autre']].filter(([k]) => ty[k]).map(([k, n]) => { const r = pct(ty[k], tot); return '<div class="sbar"><div class="lab">' + n + '<span>' + ty[k] + ' · ' + r + ' %</span></div><div class="track"><i style="width:' + r + '%"></i></div></div>' }).join('') + '</div>';
+  $('stats').innerHTML = out;
+}
+$('stats').addEventListener('change', e => { if (e.target.id === 'sf') statF = e.target.value; else if (e.target.id === 'sp') statP = e.target.value; else return; renderStats() });
+const SEP = '/';
+const under = (f, p) => f === p || String(f).startsWith(p + SEP);
+const leaf = f => String(f).split(SEP).pop();
+const parent = f => f && f.includes(SEP) ? f.slice(0, f.lastIndexOf(SEP)) : null;
+const label = f => String(f).split(SEP).join(' › ');
+const kids = p => DB.folders.filter(f => p ? f.startsWith(p + SEP) && !f.slice(p.length + 1).includes(SEP) : !f.includes(SEP));
+function folderOpts(sel, all) {
+  const out = all ? ['<option value="">' + all + '</option>'] : [];
+  const walk = (p, d) => kids(p).forEach(f => { out.push('<option value="' + esc(f) + '"' + (f === sel ? ' selected' : '') + '>' + '\u2003'.repeat(d) + (d ? '› ' : '') + esc(leaf(f)) + '</option>'); walk(f, d + 1) });
+  walk('', 0); return out.join('');
+}
 function renderHome() {
+  ['home', 'rec', 'stats'].forEach(t => $('t-' + t).hidden = tab !== t);
+  document.querySelector('.hero').hidden = tab !== 'home'; $('home').classList.toggle('nohero', tab !== 'home');
+  document.querySelectorAll('[data-tab]').forEach(b => b.toggleAttribute('aria-current', false) || (b.dataset.tab === tab && b.setAttribute('aria-current', 'page')));
+  if (tab === 'stats') renderStats();
   document.querySelectorAll('[data-fmt]').forEach(b => b.setAttribute('aria-pressed', +b.dataset.fmt === P.fmt));
   [0, 1].forEach(p => { if (document.activeElement !== $('hn' + p)) $('hn' + p).value = P.names[p] });
   if (!DB.folders.includes(P.folder)) P.folder = DB.folders[0];
-  $('hf').innerHTML = DB.folders.map(f => '<option>' + esc(f) + '</option>').join('');
-  $('hf').value = P.folder;
+  $('hf').innerHTML = folderOpts(P.folder);
   $('resume').hidden = !S;
-  if (S) $('rinfo').textContent = (S.fmt === 3 ? 'BO3' : 'BO1') + ' · ' + nm(0) + ' ' + S.score[0] + ' – ' + S.score[1] + ' ' + nm(1) + (S.fmt === 3 ? ' · manches ' + S.wins[0] + '–' + S.wins[1] : '') + ' · ' + S.folder;
+  if (S) $('rinfo').textContent = (S.fmt === 3 ? 'BO3' : 'BO1') + ' · ' + nm(0) + ' ' + S.score[0] + ' – ' + S.score[1] + ' ' + nm(1) + (S.fmt === 3 ? ' · manches ' + S.wins[0] + '–' + S.wins[1] : '') + ' · ' + label(S.folder);
   const rec = $('rec');
-  if (openF === null || !DB.folders.includes(openF)) {
-    openF = null;
-    rec.innerHTML = '<h2>Enregistrements</h2><div class="flist">' + DB.folders.map(f => {
-      const n = DB.matches.filter(m => m.folder === f).length;
-      return '<button class="fbtn" data-open="' + esc(f) + '">' + esc(f) + '<span>' + n + ' partie' + (n > 1 ? 's' : '') + '</span></button>';
-    }).join('') + '</div><form class="row" id="nf"><input type="text" id="nfn" maxlength="30" placeholder="Nom du nouveau dossier" aria-label="Nom du nouveau dossier"><button style="flex:0 0 auto">Créer</button></form>';
+  if (openF !== null && !DB.folders.includes(openF)) openF = null;
+  const cnt = f => DB.matches.filter(m => under(m.folder, f)).length;
+  const fbtn = f => { const n = cnt(f), k = kids(f).length; return '<button class="fbtn" data-open="' + esc(f) + '"><span class="fname">' + esc(leaf(f)) + '</span><span>' + (k ? k + ' sous-dossier' + (k > 1 ? 's' : '') + ' · ' : '') + n + ' partie' + (n > 1 ? 's' : '') + '</span></button>' };
+  const form = ph => '<form class="row" id="nf"><input type="text" id="nfn" maxlength="30" placeholder="' + ph + '" aria-label="' + ph + '"><button style="flex:0 0 auto">Créer</button></form>';
+  if (openF === null) {
+    rec.innerHTML = '<h2>Enregistrements</h2><div class="flist">' + kids('').map(fbtn).join('') + '</div>' + form('Nom du nouveau dossier') +
+      (DB.folders.includes('Démo') ? '' : '<button data-demo>Générer des parties de démo (5 par légende)</button>') +
+      (DB.matches.length ? '<button class="danger" data-clearall>Effacer tout l\'historique (' + DB.matches.length + ' partie' + (DB.matches.length > 1 ? 's' : '') + ')</button>' : '');
   } else {
-    const ms = DB.matches.filter(m => m.folder === openF);
+    const ms = DB.matches.filter(m => m.folder === openF), sub = kids(openF), all = cnt(openF), par = parent(openF);
     const custom = !DEF_F.includes(openF);
-    rec.innerHTML = '<div class="row"><button data-back style="flex:0 0 auto">← Dossiers</button><h2>' + esc(openF) + '</h2></div>' +
+    rec.innerHTML = '<div class="row"><button data-back style="flex:0 0 auto">← ' + esc(par ? leaf(par) : 'Dossiers') + '</button></div>' +
+      '<div><h2>' + esc(leaf(openF)) + '</h2>' + (par ? '<p class="note">' + esc(label(openF)) + '</p>' : '') + '</div>' +
+      (sub.length ? '<div class="flist">' + sub.map(fbtn).join('') + '</div>' : '') + form('Nom du nouveau sous-dossier') +
       (ms.length ? '<ul class="mlist">' + ms.map(m => {
         const w = m.winner;
         const side = p => (p === w ? '<b>' + esc(m.names[p]) + '</b>' : esc(m.names[p]));
         return '<li class="mitem"><div class="mtop"><span>' + esc(when(m.date)) + '</span><span>' + (m.fmt === 3 ? 'BO3' : 'BO1') + '</span></div>' +
           '<div class="mres">' + side(0) + ' ' + m.wins[0] + ' – ' + m.wins[1] + ' ' + side(1) + '</div>' +
-          '<div class="mgames">' + m.games.map((g, i) => 'Manche ' + (i + 1) + ' : ' + g.s[0] + '–' + g.s[1]).join(' · ') + '</div>' +
+          '<div class="mgames">' + m.games.map((g, i) => 'Manche ' + (i + 1) + ' : ' + g.s[0] + '–' + g.s[1] + (g.c !== undefined ? ' (abandon de ' + esc(m.names[g.c]) + ')' : '')).join(' · ') + '</div>' +
           '<button data-delm="' + esc(m.id) + '">Supprimer</button></li>';
-      }).join('') + '</ul>' : '<p class="empty">Aucune partie dans ce dossier pour l\'instant.</p>') +
-      (custom ? '<button data-delf>Supprimer le dossier' + (ms.length ? ' et ses ' + ms.length + ' parties' : '') + '</button>' : '');
+      }).join('') + '</ul>' : (sub.length ? '' : '<p class="empty">Aucune partie dans ce dossier pour l\'instant.</p>')) +
+      (custom ? '<button class="danger" data-delf>Supprimer le dossier' + (sub.length ? ', ses sous-dossiers' : '') + (all ? (all > 1 ? ' et ses ' + all + ' parties' : ' et sa partie') : '') + '</button>' : (all ? '<button class="danger" data-clearf>Vider ce dossier (' + all + ' partie' + (all > 1 ? 's' : '') + ')</button>' : ''));
   }
 }
 $('rec').addEventListener('click', e => {
   const t = e.target.closest('button'); if (!t) return;
-  if (t.dataset.open !== undefined) { openF = t.dataset.open; renderHome() }
-  else if (t.dataset.back !== undefined) { openF = null; renderHome() }
+  if (t.dataset.open !== undefined) { openF = t.dataset.open; renderHome(); window.scrollTo(0, 0) }
+  else if (t.dataset.back !== undefined) { openF = parent(openF); renderHome() }
   else if (t.dataset.delm !== undefined) arm(t, () => { DB.matches = DB.matches.filter(m => m.id !== t.dataset.delm); saveDB(); renderHome() });
-  else if (t.dataset.delf !== undefined) arm(t, () => { const f = openF; DB.folders = DB.folders.filter(x => x !== f); DB.matches = DB.matches.filter(m => m.folder !== f); openF = null; saveDB(); renderHome() });
+  else if (t.dataset.clearall !== undefined) arm(t, () => { DB.matches = []; saveDB(); renderHome() });
+  else if (t.dataset.clearf !== undefined) arm(t, () => { const f = openF; DB.matches = DB.matches.filter(m => !under(m.folder, f)); saveDB(); renderHome() });
+  else if (t.dataset.demo !== undefined) { genDemo(); openF = 'Démo'; renderHome() }
+  else if (t.dataset.delf !== undefined) arm(t, () => { const f = openF; DB.folders = DB.folders.filter(x => !under(x, f)); DB.matches = DB.matches.filter(m => !under(m.folder, f)); openF = parent(f); saveDB(); renderHome() });
 });
 $('rec').addEventListener('submit', e => {
   e.preventDefault();
-  const n = $('nfn').value.trim(); if (!n) return;
-  if (!DB.folders.some(f => f.toLowerCase() === n.toLowerCase())) { DB.folders.push(n); saveDB() }
-  P.folder = DB.folders.find(f => f.toLowerCase() === n.toLowerCase()); saveP(); renderHome();
+  const n = $('nfn').value.trim().replace(/\//g, '-'); if (!n) return;
+  const path = (openF ? openF + SEP : '') + n;
+  const found = DB.folders.find(f => f.toLowerCase() === path.toLowerCase());
+  if (!found) { DB.folders.push(path); saveDB() }
+  P.folder = found || path; saveP(); renderHome();
 });
 document.querySelectorAll('[data-fmt]').forEach(b => b.addEventListener('click', () => { P.fmt = +b.dataset.fmt; saveP(); renderHome() }));
 [0, 1].forEach(p => $('hn' + p).addEventListener('input', e => { P.names[p] = e.target.value.trim(); saveP() }));
@@ -408,7 +568,6 @@ function render() {
   $('info').textContent = (S.fmt === 3 ? 'Manche ' + (S.games.length + 1) + ' · ' : '') + S.msg;
   $('info').classList.toggle('warn', S.warn);
   $('vs').textContent = S.vs;
-  $('undo').disabled = !hist.length;
   $('face').checked = P.face;
   const w = winner();
   $('win').classList.toggle('show', w !== undefined);
@@ -450,21 +609,29 @@ function undo() { if (!hist.length) return; S = JSON.parse(hist.pop()); say('Act
 }));
 document.querySelectorAll('[data-pt]').forEach(b => b.addEventListener('click', () => add(+b.dataset.pt, 1, b.dataset.t)));
 document.querySelectorAll('[data-xp]').forEach(b => b.addEventListener('click', () => addXp(+b.dataset.xp, +b.dataset.d)));
-$('undo').addEventListener('click', undo);
 $('wundo').addEventListener('click', undo);
-$('next').addEventListener('click', () => {
-  const w = winner(); if (w === undefined) return;
-  S.games.push({ s: S.score.slice(), w, log: S.log }); S.wins[w]++;
+function endGame(w, c) {
+  const g = { s: S.score.slice(), w, log: S.log }; if (c !== undefined) g.c = c;
+  S.games.push(g); S.wins[w]++;
   if (S.wins[w] >= need()) {
-    DB.matches.unshift({ id: String(Date.now()), date: Date.now(), folder: S.folder, fmt: S.fmt, names: [nm(0), nm(1)], games: S.games, wins: S.wins, winner: w });
+    DB.matches.unshift({ id: String(Date.now()), date: Date.now(), dur: Date.now() - (S.start || Date.now()), folder: S.folder, fmt: S.fmt, names: [nm(0), nm(1)], champs: P.champ.slice(), games: S.games, wins: S.wins, winner: w });
     if (!DB.folders.includes(S.folder)) DB.folders.push(S.folder);
-    saveDB(); openF = S.folder; S = null; hist = []; saveS();
+    saveDB(); openF = S.folder; tab = 'rec'; S = null; hist = []; saveS();
     $('win').classList.remove('show'); showView('home');
   } else {
     S.score = [0, 0]; S.xp = [0, 0]; S.log = [[], []]; S.vs = 8; hist = [];
-    say('Manche ' + (S.games.length + 1) + ' : c\'est parti !'); saveS(); render();
+    say(c !== undefined ? nm(c) + ' concède la manche ' + S.games.length + '. Manche ' + (S.games.length + 1) + ' : c\'est parti !' : 'Manche ' + (S.games.length + 1) + ' : c\'est parti !'); saveS(); render();
   }
+}
+$('next').addEventListener('click', () => { const w = winner(); if (w !== undefined) endGame(w) });
+$('concede').addEventListener('click', () => {
+  $('sheet').classList.remove('show');
+  [0, 1].forEach(p => $('cd' + p).textContent = nm(p));
+  $('cdinfo').textContent = 'Score actuel : ' + nm(0) + ' ' + S.score[0] + ' – ' + S.score[1] + ' ' + nm(1) + '. La manche est donnée à l\'adversaire et l\'abandon est enregistré.';
+  $('cdlg').classList.add('show');
 });
+[0, 1].forEach(p => $('cd' + p).addEventListener('click', () => { $('cdlg').classList.remove('show'); endGame(1 - p, p) }));
+$('cdno').addEventListener('click', () => $('cdlg').classList.remove('show'));
 $('menu').addEventListener('click', () => { $('sheet').classList.add('show'); $('close').focus() });
 $('close').addEventListener('click', () => $('sheet').classList.remove('show'));
 $('sheet').addEventListener('click', e => { if (e.target === $('sheet')) $('sheet').classList.remove('show') });
