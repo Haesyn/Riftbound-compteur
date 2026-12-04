@@ -100,7 +100,7 @@ h2.ch{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 .note{font-size:13px;color:var(--mut);margin:0}
 
 /* Partie */
-.app{height:100dvh;max-width:640px;margin:0 auto;display:grid;grid-template-rows:minmax(0,1fr) auto minmax(0,1fr)}
+.app{--ix:max(0px,max(env(safe-area-inset-top),env(safe-area-inset-bottom)) - 12px);height:100dvh;max-width:640px;margin:0 auto;display:grid;grid-template-rows:minmax(0,1fr) auto minmax(0,1fr)}
 .pl{--acc:var(--ink);container-type:size;position:relative;isolation:isolate;display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:6px;padding:12px 14px;color:var(--ink);cursor:pointer;touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;overflow:hidden}
 .pl[data-p="0"]{--sb:max(0px,env(safe-area-inset-bottom) - 12px);padding-bottom:max(12px,env(safe-area-inset-bottom))}
 .pl[data-c="0"]{background:var(--grain),radial-gradient(110% 70% at 50% 100%,rgba(244,241,234,.07),transparent 65%),#0b0b0c}
@@ -143,7 +143,7 @@ h2.ch{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 .hist i.c{background:linear-gradient(180deg,#4a3a17,#2b220e);border-color:var(--gold)}.hist i.c svg{color:var(--gold2)}
 .hist i.a svg{color:var(--ink)}
 .hist{position:absolute!important;left:12px;top:calc(58px + var(--st,0px));bottom:calc(80px + var(--sb,0px));display:flex;flex-direction:column;flex-wrap:wrap;justify-content:flex-end;align-content:flex-start;gap:3px;pointer-events:none}
-.hist i{flex:none;display:grid;place-items:center;width:max(14px,min(38px,9.5cqi,calc((100cqh - 159px - var(--st,0px) - var(--sb,0px)) / 8)));aspect-ratio:1;border-radius:10px;background:rgba(0,0,0,.55);border:1px solid var(--hair)}
+.hist i{flex:none;display:grid;place-items:center;width:max(14px,min(38px,9.5cqi,calc((100cqh + var(--st,0px) + var(--sb,0px) - 135px - var(--ix,0px)) / 8)));aspect-ratio:1;border-radius:10px;background:rgba(0,0,0,.55);border:1px solid var(--hair)}
 .hist i.p::before{content:"";width:28%;height:28%;transform:rotate(45deg);border:1.5px solid var(--gold)}
 .hist i.cur{background:linear-gradient(180deg,var(--gold2),var(--gold));border-color:var(--gold2)}
 .hist i.cur svg{color:#0a0a0b}
@@ -385,7 +385,7 @@ h2.ch{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 <script>
 {
 const DD_ON = true;
-const APP_V = '20261204030612';
+const APP_V = '20261204030857';
 const $ = id => document.getElementById(id);
 const K_P = 'riftbound-prefs', K_M = 'riftbound-match', K_DB = 'riftbound-db', CK = 'riftbound-dd-v2';
 const DD = 'https://ddragon.leagueoflegends.com';
