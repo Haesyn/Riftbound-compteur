@@ -66,6 +66,13 @@ h2.ch{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 .plist{display:grid;gap:8px}
 .prow{display:flex;align-items:center;gap:10px;padding:8px 8px 8px 14px;border-radius:12px;background:var(--card2)}
 .pname{flex:1;font:700 17px Cinzel,serif;color:var(--gold2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.star{flex:none;width:36px;min-height:36px!important;padding:0!important;border:none!important;font-size:20px!important;line-height:1;color:var(--mut);background:none}
+.prow.fav .star{color:var(--gold2)}
+.prow{padding-left:6px!important}
+.sub{min-height:40px;font-size:14px;color:var(--gold2);border-style:dashed;border-color:rgba(212,175,90,.45);text-align:left}
+.favs{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px;scrollbar-width:none}
+.favs button{flex:none;min-height:36px;font-size:14px;border-radius:99px;padding:0 14px}
+.favs button[aria-pressed="true"]{background:linear-gradient(180deg,var(--gold2),var(--gold));color:#0a0a0b;border-color:var(--gold)}
 .pcount{font-size:13px;color:var(--mut);white-space:nowrap}
 .prow button{min-height:36px;font-size:13px;padding:0 10px}
 .hero{position:relative;overflow:hidden;margin:0 -16px;padding:max(40px,env(safe-area-inset-top)) 20px 30px;background:radial-gradient(90% 120% at 85% 0%,rgba(212,175,90,.16),transparent 60%),var(--grain),var(--bg);border-bottom:1px solid var(--hair)}
@@ -301,6 +308,8 @@ html.rotL .box,html.rotR .box{max-height:calc(100vw - 32px)}
       <label>Joueur du haut<select id="hp1"></select></label>
     </div>
     <label>Enregistrer dans<select id="hf"></select></label>
+    <button type="button" class="sub" id="hfAdd"></button>
+    <form class="row" id="hfForm" hidden><input type="text" id="hfn" maxlength="40" aria-label="Nom du sous-dossier"><button style="flex:0 0 auto">Créer</button></form>
     <button class="main big" id="start">Lancer la partie</button>
   </section>
   <section class="card">
@@ -432,11 +441,12 @@ html.rotL .box,html.rotR .box{max-height:calc(100vw - 32px)}
 <script>
 {
 const DD_ON = true;
-const APP_V = '20261204033506';
+const APP_V = '20261204033958';
 const $ = id => document.getElementById(id);
 const K_P = 'riftbound-prefs', K_M = 'riftbound-match', K_DB = 'riftbound-db', CK = 'riftbound-dd-v2';
 const DD = 'https://ddragon.leagueoflegends.com';
 const DEF_F = ['Perso', 'Tournoi', 'Autre'];
+const SEP = '\u001f'; // séparateur interne des sous-dossiers (permet les « / » dans les noms, ex. dates)
 ['riftbound-compteur-v1', 'riftbound-champions-v1'].forEach(k => { try { localStorage.removeItem(k) } catch (e) {} });
 const load = (k, d) => { try { const v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v } catch (e) { return d } };
 const store = (k, v) => { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, JSON.stringify(v)) } catch (e) {} };
@@ -453,6 +463,19 @@ const pkey = (m, p) => { const id = m.pids && m.pids[p]; if (id && profName(id))
 const pname = (m, p) => profName(pkey(m, p)) || m.names[p];
 let S = load(K_M, null), hist = [], openF = null, bumped = -1;
 if (S && !S.log) S.log = [[], []];
+if (!DB.sep2) { const mig = f => typeof f === 'string' ? f.split('/').join(SEP) : f; DB.folders = DB.folders.map(mig); DB.matches.forEach(m => m.folder = mig(m.folder)); P.folder = mig(P.folder); if (S) S.folder = mig(S.folder); DB.sep2 = 1; store(K_DB, DB); store(K_P, P); if (S) store(K_M, S) }
+const isFav = id => !!(id && DB.profiles.some(q => q.id === id && q.f));
+const profs = () => DB.profiles.slice().sort((a, b) => (!!b.f - !!a.f) || a.n.localeCompare(b.n, 'fr'));
+function fillFav() { [0, 1].forEach(p => { if (P.pids[p]) return; const x = profs().find(q => q.f && !P.pids.includes(q.id)); if (x) { P.pids[p] = x.id; P.names[p] = x.n } }); store(K_P, P) }
+fillFav();
+const today = () => new Date().toLocaleDateString('fr-FR');
+function mkFolder(par, n) {
+  n = String(n).split(SEP).join('-').trim(); if (!n) return null;
+  const path = (par ? par + SEP : '') + n;
+  const found = DB.folders.find(f => f.toLowerCase() === path.toLowerCase());
+  if (!found) { DB.folders.push(path); store(K_DB, DB) }
+  return found || path;
+}
 const ICON = {"c": "<svg viewBox=\"0 0 16 16\" aria-hidden=\"true\"><path d=\"M4 14.5V1.5M4 2.5h8.5l-2.2 3.2 2.2 3.2H4\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/></svg>", "h": "<svg viewBox=\"0 0 16 16\" aria-hidden=\"true\"><path d=\"M8 1.5l5.5 2.2v4.1c0 3.3-2.5 5.6-5.5 6.7-3-1.1-5.5-3.4-5.5-6.7V3.7z\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linejoin=\"round\"/></svg>", "a": "<svg viewBox=\"0 0 16 16\" aria-hidden=\"true\"><path d=\"M8 1l1.8 5.2L15 8l-5.2 1.8L8 15l-1.8-5.2L1 8l5.2-1.8z\" fill=\"currentColor\"/></svg>"}, TNAME = { c: 'conquer', h: 'hold', a: 'capacité', p: 'point' };
 const shown = [undefined, undefined];
 const splash = id => DD + '/cdn/img/champion/loading/' + encodeURIComponent(id) + '_0.jpg';
@@ -516,13 +539,18 @@ function renderStats() {
   const side = m => me ? [0, 1].find(p => pkey(m, p) === me) : undefined;
   const ms = me ? inF.filter(m => side(m) !== undefined) : inF;
   const fo = folderOpts(statF, 'Tous les dossiers');
-  const po = '<option value="">Tous les joueurs</option>' + Object.entries(people).sort((a, b) => a[1].localeCompare(b[1], 'fr')).map(([k, n]) => '<option value="' + esc(k) + '"' + (k === me ? ' selected' : '') + '>' + esc(n) + '</option>').join('');
-  const filters = '<div class="two"><select id="sp" aria-label="Joueur">' + po + '</select><select id="sf" aria-label="Dossier">' + fo + '</select></div>';
+  const pe = Object.entries(people).sort((a, b) => (isFav(b[0]) - isFav(a[0])) || a[1].localeCompare(b[1], 'fr'));
+  const po1 = ([k, n]) => '<option value="' + esc(k) + '"' + (k === me ? ' selected' : '') + '>' + (isFav(k) ? '★ ' : '') + esc(n) + '</option>';
+  const po = '<option value="">Tous les joueurs</option>' + pe.map(po1).join('');
+  const fv = profs().filter(x => x.f);
+  const chips = fv.length ? '<div class="favs" role="group" aria-label="Favoris"><button data-sp="" aria-pressed="' + !me + '">Tous</button>' + fv.map(x => '<button data-sp="' + esc(x.id) + '" aria-pressed="' + (x.id === me) + '">★ ' + esc(x.n) + '</button>').join('') + '</div>' : '';
+  const filters = chips + '<div class="two"><select id="sp" aria-label="Joueur">' + po + '</select><select id="sf" aria-label="Dossier">' + fo + '</select></div>';
   const tile = (v, l) => '<div class="tile"><b>' + v + '</b><span>' + l + '</span></div>';
   const pct = (v, n) => n ? Math.round(v / n * 100) : 0;
   const cic = id => '<i class="ci">' + (DD_ON && ddv ? '<img alt="" loading="lazy" src="' + esc(icon(id)) + '" onerror="this.remove()">' : '') + '<em>' + esc(cname(id).charAt(0)) + '</em></i>';
   const bar = (n, j, v, attr, cid) => { const r = pct(v, j); return '<div class="sbar' + (attr ? ' click' : '') + '"' + (attr || '') + '><div class="lab"><div class="ln">' + (cid ? cic(cid) : '') + esc(n) + '</div><span>' + j + ' partie' + (j > 1 ? 's' : '') + ' · ' + r + ' %</span></div><div class="track"><i style="width:' + r + '%"></i></div></div>' };
   const agg = (rows, keyOf, nameOf, winOf) => { const t = {}; rows.forEach(([m, p]) => { const k = keyOf(m, p); if (!k) return; const e = t[k] || (t[k] = { k, n: nameOf(m, p), j: 0, v: 0 }); e.j++; if (winOf(m, p)) e.v++ }); return Object.values(t).sort((a, b) => b.j - a.j || b.v - a.v || a.n.localeCompare(b.n, 'fr')) };
+  const pl = list => list.map(e => isFav(e.k) ? Object.assign({}, e, { n: '★ ' + e.n }) : e).sort((a, b) => isFav(b.k) - isFav(a.k));
   const bars = (list, click, champ) => '<div class="bars">' + list.map(e => bar(e.n, e.j, e.v, click ? ' role="button" tabindex="0" data-champ="' + esc(e.k) + '"' : '', champ ? e.k : '')).join('') + '</div>';
   const ty = { c: 0, h: 0, a: 0, p: 0 };
   const origin = (title) => { const tot = ty.c + ty.h + ty.a + ty.p; return tot ? '<h3>' + title + '</h3><div class="bars">' + [['c', 'Conquer'], ['h', 'Hold'], ['a', 'Capacité'], ['p', 'Autre']].filter(([k]) => ty[k]).map(([k, n]) => { const r = pct(ty[k], tot); return '<div class="sbar"><div class="lab">' + n + '<span>' + ty[k] + ' · ' + r + ' %</span></div><div class="track"><i style="width:' + r + '%"></i></div></div>' }).join('') + '</div>' : '' };
@@ -538,10 +566,10 @@ function renderStats() {
     let gw = 0, gl = 0, pts = 0, ab = 0, gn = 0;
     cr.forEach(([m, p]) => m.games.forEach(g => { gn++; g.w === p ? gw++ : gl++; pts += g.s[p]; if (g.log) (g.log[p] || []).forEach(t => { if (t in ty) ty[t]++ }); if (g.c === p) ab++ }));
     out += '<div class="tiles">' + tile(cr.length, 'partie' + (cr.length > 1 ? 's' : '')) + tile(pct(V, cr.length) + ' %', V + ' victoire' + (V > 1 ? 's' : '')) + tile(gw + '–' + gl, 'manches gagnées–perdues') + tile(gn ? (pts / gn).toFixed(1).replace('.', ',') : '–', 'points par manche') + tile(durTxt(cr.map(([m]) => m)), 'durée moyenne') + tile(ab, 'abandon' + (ab > 1 ? 's' : '')) + '</div>';
-    if (!me) out += '<h3>Joueurs</h3>' + bars(agg(cr, pkey, pname, (m, p) => m.winner === p));
+    if (!me) out += '<h3>Joueurs</h3>' + bars(pl(agg(cr, pkey, pname, (m, p) => m.winner === p)));
     const vs = agg(cr, (m, p) => m.champs && m.champs[1 - p] || '', (m, p) => cname(m.champs[1 - p]), (m, p) => m.winner === p);
     if (vs.length) out += '<h3>Contre les légendes</h3>' + bars(vs, false, true);
-    out += '<h3>Contre les joueurs</h3>' + bars(agg(cr, (m, p) => pkey(m, 1 - p), (m, p) => pname(m, 1 - p), (m, p) => m.winner === p));
+    out += '<h3>Contre les joueurs</h3>' + bars(pl(agg(cr, (m, p) => pkey(m, 1 - p), (m, p) => pname(m, 1 - p), (m, p) => m.winner === p)));
     out += origin('Origine des points avec ' + cn);
     $('stats').innerHTML = out; return;
   }
@@ -560,8 +588,8 @@ function renderStats() {
   }
   const champs = agg(rows, (m, p) => m.champs && m.champs[p] || '', (m, p) => cname(m.champs[p]), (m, p) => m.winner === p);
   out += '<h3>' + (me ? 'Ses champions' : 'Champions') + ' <small class="by">par utilisation, touche pour le détail</small></h3>' + (champs.length ? bars(champs, true, true) : '<p class="empty">Les champions seront comptés à partir des prochains matchs.</p>');
-  if (me) out += '<h3>Contre les joueurs</h3>' + bars(agg(rows, (m, p) => pkey(m, 1 - p), (m, p) => pname(m, 1 - p), (m, p) => m.winner === p));
-  else out += '<h3>Joueurs</h3>' + bars(agg(rows, pkey, pname, (m, p) => m.winner === p));
+  if (me) out += '<h3>Contre les joueurs</h3>' + bars(pl(agg(rows, (m, p) => pkey(m, 1 - p), (m, p) => pname(m, 1 - p), (m, p) => m.winner === p)));
+  else out += '<h3>Joueurs</h3>' + bars(pl(agg(rows, pkey, pname, (m, p) => m.winner === p)));
   const ab = {}; rows.forEach(([m, p]) => m.games.forEach(g => { if (g.c !== p) return; const k = pkey(m, p), e = ab[k] || (ab[k] = { n: pname(m, p), c: 0, at: [] }); e.c++; e.at.push(g.s[p] + '–' + g.s[1 - p]) }));
   const abl = Object.values(ab).sort((a, b) => b.c - a.c);
   if (abl.length) out += '<h3>Abandons</h3><div class="bars">' + abl.map(e => '<div class="sbar"><div class="lab">' + esc(e.n) + '<span>' + e.c + ' abandon' + (e.c > 1 ? 's' : '') + '</span></div><p class="note">Au score de ' + e.at.slice(0, 6).map(esc).join(', ') + (e.at.length > 6 ? '…' : '') + '</p></div>').join('') + '</div>';
@@ -571,10 +599,10 @@ function renderStats() {
 $('stats').addEventListener('change', e => { if (e.target.id === 'sf') statF = e.target.value; else if (e.target.id === 'sp') statP = e.target.value; else return; renderStats() });
 $('stats').addEventListener('click', e => {
   const c = e.target.closest('[data-champ]'), b = e.target.closest('[data-cback]');
+  const sp = e.target.closest('[data-sp]'); if (sp) { statP = sp.dataset.sp; renderStats(); return }
   if (c) { statC = c.dataset.champ; renderStats(); window.scrollTo(0, 0) } else if (b) { statC = ''; renderStats() }
 });
 $('stats').addEventListener('keydown', e => { const c = e.target.closest('[data-champ]'); if (c && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); c.click() } });
-const SEP = '/';
 const under = (f, p) => f === p || String(f).startsWith(p + SEP);
 const leaf = f => String(f).split(SEP).pop();
 const parent = f => f && f.includes(SEP) ? f.slice(0, f.lastIndexOf(SEP)) : null;
@@ -591,11 +619,14 @@ function renderHome() {
   document.querySelectorAll('[data-tab]').forEach(b => b.toggleAttribute('aria-current', false) || (b.dataset.tab === tab && b.setAttribute('aria-current', 'page')));
   if (tab === 'stats') renderStats();
   document.querySelectorAll('[data-fmt]').forEach(b => b.setAttribute('aria-pressed', +b.dataset.fmt === P.fmt));
-  const popts = sel => DB.profiles.map(x => '<option value="' + esc(x.id) + '"' + (x.id === sel ? ' selected' : '') + '>' + esc(x.n) + '</option>').join('') + '<option value=""' + (sel ? '' : ' selected') + '>Invité</option>';
+  let sel;
+  const opt = x => '<option value="' + esc(x.id) + '"' + (x.id === sel ? ' selected' : '') + '>' + (x.f ? '★ ' : '') + esc(x.n) + '</option>';
+  const popts = s0 => { sel = s0; const fv = profs().filter(x => x.f), ot = profs().filter(x => !x.f); return (fv.length ? '<optgroup label="Favoris">' + fv.map(opt).join('') + '</optgroup>' + (ot.length ? '<optgroup label="Autres profils">' + ot.map(opt).join('') + '</optgroup>' : '') : ot.map(opt).join('')) + '<option value=""' + (sel ? '' : ' selected') + '>Invité</option>' };
   [0, 1].forEach(p => { if (P.pids[p] && !profName(P.pids[p])) P.pids[p] = ''; $('hp' + p).innerHTML = popts(P.pids[p]) });
-  $('plist').innerHTML = DB.profiles.length ? DB.profiles.map(x => { const n = DB.matches.filter(m => [0, 1].some(p => pkey(m, p) === x.id)).length; return '<div class="prow"><span class="pname">' + esc(x.n) + '</span><span class="pcount">' + n + ' partie' + (n > 1 ? 's' : '') + '</span><button data-delp="' + esc(x.id) + '">Supprimer</button></div>' }).join('') : '<p class="empty">Crée un profil par joueur pour suivre ses stats d\'une partie à l\'autre.</p>';
+  $('plist').innerHTML = DB.profiles.length ? profs().map(x => { const n = DB.matches.filter(m => [0, 1].some(p => pkey(m, p) === x.id)).length; return '<div class="prow' + (x.f ? ' fav' : '') + '"><button class="star" data-fav="' + esc(x.id) + '" aria-pressed="' + !!x.f + '" aria-label="' + (x.f ? 'Retirer ' + esc(x.n) + ' des favoris' : 'Mettre ' + esc(x.n) + ' en favori') + '">' + (x.f ? '★' : '☆') + '</button><span class="pname">' + esc(x.n) + '</span><span class="pcount">' + n + ' partie' + (n > 1 ? 's' : '') + '</span><button data-delp="' + esc(x.id) + '">Supprimer</button></div>' }).join('') : '<p class="empty">Crée un profil par joueur pour suivre ses stats d\'une partie à l\'autre.</p>';
   if (!DB.folders.includes(P.folder)) P.folder = DB.folders[0];
   $('hf').innerHTML = folderOpts(P.folder);
+  $('hfAdd').textContent = '+ Nouveau sous-dossier ici';
   $('resume').hidden = !S;
   if (S) $('rinfo').textContent = (S.fmt === 3 ? 'BO3' : 'BO1') + ' · ' + nm(0) + ' ' + S.score[0] + ' – ' + S.score[1] + ' ' + nm(1) + (S.fmt === 3 ? ' · manches ' + S.wins[0] + '–' + S.wins[1] : '') + ' · ' + label(S.folder);
   const rec = $('rec');
@@ -612,7 +643,7 @@ function renderHome() {
     const custom = !DEF_F.includes(openF);
     rec.innerHTML = '<div class="row"><button data-back style="flex:0 0 auto">← ' + esc(par ? leaf(par) : 'Dossiers') + '</button></div>' +
       '<div><h2>' + esc(leaf(openF)) + '</h2>' + (par ? '<p class="note">' + esc(label(openF)) + '</p>' : '') + '</div>' +
-      (sub.length ? '<div class="flist">' + sub.map(fbtn).join('') + '</div>' : '') + form('Nom du nouveau sous-dossier') +
+      (sub.length ? '<div class="flist">' + sub.map(fbtn).join('') + '</div>' : '') + form('Nom du nouveau sous-dossier') + '<button class="sub" data-quick>+ ' + esc(leaf(openF) + ' du ' + today()) + '</button>' +
       (ms.length ? '<ul class="mlist">' + ms.map(m => {
         const w = m.winner;
         const side = p => (p === w ? '<b>' + esc(m.names[p]) + '</b>' : esc(m.names[p]));
@@ -631,16 +662,14 @@ $('rec').addEventListener('click', e => {
   else if (t.dataset.delm !== undefined) arm(t, () => { DB.matches = DB.matches.filter(m => m.id !== t.dataset.delm); saveDB(); renderHome() });
   else if (t.dataset.clearall !== undefined) arm(t, () => { DB.matches = []; saveDB(); renderHome() });
   else if (t.dataset.clearf !== undefined) arm(t, () => { const f = openF; DB.matches = DB.matches.filter(m => !under(m.folder, f)); saveDB(); renderHome() });
+  else if (t.dataset.quick !== undefined) { const f = mkFolder(openF, leaf(openF) + ' du ' + today()); P.folder = f; saveP(); openF = f; renderHome(); window.scrollTo(0, 0) }
   else if (t.dataset.demo !== undefined) { genDemo(); openF = 'Démo'; renderHome() }
   else if (t.dataset.delf !== undefined) arm(t, () => { const f = openF; DB.folders = DB.folders.filter(x => !under(x, f)); DB.matches = DB.matches.filter(m => !under(m.folder, f)); openF = parent(f); saveDB(); renderHome() });
 });
 $('rec').addEventListener('submit', e => {
   e.preventDefault();
-  const n = $('nfn').value.trim().replace(/\//g, '-'); if (!n) return;
-  const path = (openF ? openF + SEP : '') + n;
-  const found = DB.folders.find(f => f.toLowerCase() === path.toLowerCase());
-  if (!found) { DB.folders.push(path); saveDB() }
-  P.folder = found || path; saveP(); renderHome();
+  const f = mkFolder(openF, $('nfn').value); if (!f) return;
+  P.folder = f; saveP(); renderHome();
 });
 document.querySelectorAll('[data-fmt]').forEach(b => b.addEventListener('click', () => { P.fmt = +b.dataset.fmt; saveP(); renderHome() }));
 [0, 1].forEach(p => $('hp' + p).addEventListener('change', e => { P.pids[p] = e.target.value; P.names[p] = profName(P.pids[p]) || 'Joueur ' + (p + 1); saveP() }));
@@ -653,8 +682,10 @@ $('pf').addEventListener('submit', e => {
   if (free !== undefined && !P.pids.includes(x.id)) { P.pids[free] = x.id; P.names[free] = x.n; saveP() }
   $('pfn').value = ''; renderHome();
 });
-$('plist').addEventListener('click', e => { const t = e.target.closest('[data-delp]'); if (!t) return; arm(t, () => { const id = t.dataset.delp; DB.profiles = DB.profiles.filter(q => q.id !== id); P.pids = P.pids.map(q => q === id ? '' : q); saveDB(); saveP(); renderHome() }) });
-$('hf').addEventListener('change', e => { P.folder = e.target.value; saveP() });
+$('plist').addEventListener('click', e => { const fv = e.target.closest('[data-fav]'); if (fv) { const x = DB.profiles.find(q => q.id === fv.dataset.fav); if (x) { x.f = !x.f; if (!x.f) delete x.f; saveDB(); if (x.f) fillFav(); renderHome() } return } const t = e.target.closest('[data-delp]'); if (!t) return; arm(t, () => { const id = t.dataset.delp; DB.profiles = DB.profiles.filter(q => q.id !== id); P.pids = P.pids.map(q => q === id ? '' : q); saveDB(); saveP(); renderHome() }) });
+$('hf').addEventListener('change', e => { P.folder = e.target.value; saveP(); $('hfForm').hidden = true; renderHome() });
+$('hfAdd').addEventListener('click', () => { const fm = $('hfForm'); fm.hidden = !fm.hidden; if (!fm.hidden) { $('hfn').value = leaf(P.folder) + ' du ' + today(); $('hfn').focus(); $('hfn').select() } });
+$('hfForm').addEventListener('submit', e => { e.preventDefault(); const f = mkFolder(P.folder, $('hfn').value); if (!f) return; P.folder = f; saveP(); $('hfForm').hidden = true; renderHome() });
 $('start').addEventListener('click', () => {
   const go = () => {
     [0, 1].forEach(p => { P.names[p] = profName(P.pids[p]) || 'Joueur ' + (p + 1) }); saveP();
