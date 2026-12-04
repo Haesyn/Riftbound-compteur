@@ -115,6 +115,13 @@ html.rotL .box,html.rotR .box{max-height:calc(100vw - 32px)}
 .top{display:flex;align-items:center;gap:8px;text-shadow:0 1px 8px rgba(0,0,0,.8)}
 .nm{flex:1;min-width:0;font:800 clamp(22px,7cqi,30px)/1.15 Cinzel,serif;letter-spacing:.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:2px 0;color:transparent;background:var(--g);-webkit-background-clip:text;background-clip:text;filter:drop-shadow(0 1px 0 var(--e2)) drop-shadow(0 3px 6px rgba(0,0,0,.8));text-shadow:none}
 .chip{font-size:13px;font-weight:700;padding:4px 10px;border-radius:99px;border:1px solid var(--hair);color:var(--gold2);white-space:nowrap}
+.wins{flex:none;display:flex;align-items:center;gap:5px;padding:0 2px}
+.wins svg{width:18px;height:18px;overflow:visible}
+.wins .o{fill:rgba(10,10,11,.55);stroke:var(--gold);stroke-width:1.2}
+.wins .i{fill:none;stroke:rgba(212,175,90,.35);stroke-width:.8}
+.wins .f .o{stroke:var(--gold2)}
+.wins .f .i{fill:url(#wg);stroke:#fff3c9;stroke-width:.6}
+.wins .f{filter:drop-shadow(0 0 5px rgba(212,175,90,.65))}
 .pl>*:not(.art){position:relative;z-index:1}
 .pl>.mid{z-index:auto}
 .side>.sc,.side>.pips{position:relative;z-index:1}
@@ -316,7 +323,7 @@ html.rotL .box,html.rotR .box{max-height:calc(100vw - 32px)}
   <section class="pl" data-p="1" data-c="1" id="pl1" aria-label="Joueur du haut : touche à droite pour +1, à gauche pour −1">
     <i class="ring" aria-hidden="true"></i>
     <div class="art" id="a1" aria-hidden="true"><i class="dia"><b id="i1"></b></i><span class="lname" id="l1"></span></div>
-    <div class="top"><span class="nm" id="d1"></span><span class="chip" id="w1"></span><div class="xp"><button data-xp="1" data-d="-1" aria-label="Retirer 1 XP">−</button><span><small>XP</small><b id="x1">0</b></span><button data-xp="1" data-d="1" aria-label="Ajouter 1 XP">+</button></div></div>
+    <div class="top"><span class="nm" id="d1"></span><span class="wins" id="w1" role="img"></span><div class="xp"><button data-xp="1" data-d="-1" aria-label="Retirer 1 XP">−</button><span><small>XP</small><b id="x1">0</b></span><button data-xp="1" data-d="1" aria-label="Ajouter 1 XP">+</button></div></div>
     <div class="mid"><div class="turn" id="tb1" hidden><span class="tclock" id="tc1">0:00</span><button class="tbtn" id="tbtn1" data-tb="1">Mon tour</button></div><div class="side"><i class="frm" id="f1" aria-hidden="true"></i><div class="sc" id="s1">0</div><div class="pips" id="pp1"></div></div></div>
     <div class="hist" id="h1" aria-label="Historique des points"></div>
     <div class="acts"><button data-pt="1" data-t="c"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 14.5V1.5M4 2.5h8.5l-2.2 3.2 2.2 3.2H4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/></svg>Conquer</button><button data-pt="1" data-t="h"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.5l5.5 2.2v4.1c0 3.3-2.5 5.6-5.5 6.7-3-1.1-5.5-3.4-5.5-6.7V3.7z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>Hold</button><button data-pt="1" data-t="a"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1l1.8 5.2L15 8l-5.2 1.8L8 15l-1.8-5.2L1 8l5.2-1.8z" fill="currentColor"/></svg>Capacité</button></div>
@@ -330,13 +337,14 @@ html.rotL .box,html.rotR .box{max-height:calc(100vw - 32px)}
   <section class="pl" data-p="0" data-c="0" id="pl0" aria-label="Joueur du bas : touche à droite pour +1, à gauche pour −1">
     <i class="ring" aria-hidden="true"></i>
     <div class="art" id="a0" aria-hidden="true"><i class="dia"><b id="i0"></b></i><span class="lname" id="l0"></span></div>
-    <div class="top"><span class="nm" id="d0"></span><span class="chip" id="w0"></span><div class="xp"><button data-xp="0" data-d="-1" aria-label="Retirer 1 XP">−</button><span><small>XP</small><b id="x0">0</b></span><button data-xp="0" data-d="1" aria-label="Ajouter 1 XP">+</button></div></div>
+    <div class="top"><span class="nm" id="d0"></span><span class="wins" id="w0" role="img"></span><div class="xp"><button data-xp="0" data-d="-1" aria-label="Retirer 1 XP">−</button><span><small>XP</small><b id="x0">0</b></span><button data-xp="0" data-d="1" aria-label="Ajouter 1 XP">+</button></div></div>
     <div class="mid"><div class="turn" id="tb0" hidden><span class="tclock" id="tc0">0:00</span><button class="tbtn" id="tbtn0" data-tb="0">Mon tour</button></div><div class="side"><i class="frm" id="f0" aria-hidden="true"></i><div class="sc" id="s0">0</div><div class="pips" id="pp0"></div></div></div>
     <div class="hist" id="h0" aria-label="Historique des points"></div>
     <div class="acts"><button data-pt="0" data-t="c"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 14.5V1.5M4 2.5h8.5l-2.2 3.2 2.2 3.2H4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/></svg>Conquer</button><button data-pt="0" data-t="h"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.5l5.5 2.2v4.1c0 3.3-2.5 5.6-5.5 6.7-3-1.1-5.5-3.4-5.5-6.7V3.7z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>Hold</button><button data-pt="0" data-t="a"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1l1.8 5.2L15 8l-5.2 1.8L8 15l-1.8-5.2L1 8l5.2-1.8z" fill="currentColor"/></svg>Capacité</button></div>
   </section>
 </div>
 
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="wg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff3c9"/><stop offset=".5" stop-color="#e8c675"/><stop offset="1" stop-color="#a8822f"/></linearGradient></defs></svg>
 <div class="ov" id="sheet" role="dialog" aria-modal="true" aria-labelledby="mt">
   <div class="box">
     <div class="mhead"><h2 id="mt">Menu</h2><button id="close" class="xbtn" aria-label="Fermer"><svg viewBox="0 0 16 16" aria-hidden="true" width="18" height="18"><path d="M3.5 3.5l9 9M12.5 3.5l-9 9" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button></div>
@@ -422,7 +430,7 @@ html.rotL .box,html.rotR .box{max-height:calc(100vw - 32px)}
 <script>
 {
 const DD_ON = true;
-const APP_V = '20261204033001';
+const APP_V = '20261204033333';
 const $ = id => document.getElementById(id);
 const K_P = 'riftbound-prefs', K_M = 'riftbound-match', K_DB = 'riftbound-db', CK = 'riftbound-dd-v2';
 const DD = 'https://ddragon.leagueoflegends.com';
@@ -684,7 +692,8 @@ function render() {
     const from = P.turnT && S.ta === p && S.tm ? S.tm[p] : Infinity;
     $('h' + p).innerHTML = S.log[p].map((t, i) => '<i title="' + TNAME[t] + '" class="' + t + (i >= from ? ' cur' : '') + '">' + (ICON[t] || '') + '</i>').join('');
     $('w' + p).hidden = S.fmt !== 3;
-    $('w' + p).textContent = 'Manches ' + S.wins[p] + '/2';
+    $('w' + p).innerHTML = [0, 1].map(i => '<svg viewBox="0 0 18 18"' + (i < S.wins[p] ? ' class="f"' : '') + '><path class="o" d="M9 .8 17.2 9 9 17.2.8 9z"/><path class="i" d="M9 4.6 13.4 9 9 13.4 4.6 9z"/></svg>').join('');
+    $('w' + p).setAttribute('aria-label', 'Manches gagnées : ' + S.wins[p] + ' sur 2');
     $('pp' + p).innerHTML = Array.from({ length: S.vs }, (_, i) => '<i class="pip' + (i < S.score[p] ? ' f' : '') + (i === S.vs - 1 ? ' last' : '') + '"></i>').join('');
     const im = P.img[p] || (DD_ON && P.art[p]) || (DD_ON && P.champ[p] ? splash(P.champ[p]) : null);
     if (shown[p] !== im) { shown[p] = im; $('a' + p).style.backgroundImage = im ? 'url("' + im + '")' : ''; $('a' + p).classList.toggle('img', !!im) }
