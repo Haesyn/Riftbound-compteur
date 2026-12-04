@@ -370,7 +370,7 @@ h2.ch{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 <script>
 {
 const DD_ON = true;
-const APP_V = '20261204023823';
+const APP_V = '20261204024010';
 const $ = id => document.getElementById(id);
 const K_P = 'riftbound-prefs', K_M = 'riftbound-match', K_DB = 'riftbound-db', CK = 'riftbound-dd-v2';
 const DD = 'https://ddragon.leagueoflegends.com';
@@ -648,7 +648,7 @@ function render() {
   $('face').checked = P.face;
   $('tto').checked = !!P.turnT;
   [0, 1].forEach(p => $('tb' + p).hidden = !P.turnT);
-  $('dice').hidden = !(S.score[0] === 0 && S.score[1] === 0 && (S.ta === null || S.ta === undefined));
+  $('dice').hidden = !(S.score[0] === 0 && S.score[1] === 0 && (S.ta === null || S.ta === undefined) && (S.first === null || S.first === undefined));
   $('app').classList.toggle('tt', !!P.turnT);
   const w = winner();
   if (w !== undefined) pauseT();
@@ -716,7 +716,7 @@ setInterval(tick, 1000);
   if (!S || winner() !== undefined) return;
   if (!S.tt) S.tt = [0, 0];
   const now = Date.now();
-  if (S.ta === null || S.ta === undefined) { S.ta = p; S.ts = now; startClock(); say('Tour de ' + nm(p) + '.') }
+  if (S.ta === null || S.ta === undefined) { S.ta = p; S.ts = now; startClock(); if (S.first == null) S.first = p; say('Tour de ' + nm(p) + '.') }
   else if (S.ta === p) { S.tt[p] += now - S.ts; S.ta = 1 - p; S.ts = now; say('Tour de ' + nm(1 - p) + '.') }
   saveS(); tick();
 }));
@@ -728,7 +728,7 @@ $('dice').addEventListener('click', () => {
   const mark = q => [0, 1].forEach(k => $('pl' + k).classList.toggle('roll', k === q));
   const finish = () => {
     [0, 1].forEach(k => $('pl' + k).classList.remove('roll'));
-    startClock();
+    startClock(); S.first = p;
     if (P.turnT) { if (!S.tt) S.tt = [0, 0]; S.ta = p; S.ts = Date.now() }
     say(nm(p) + ' commence.'); saveS(); rolling = false; $('dice').disabled = false; render();
     document.querySelectorAll('.toast').forEach(t => t.remove());
@@ -751,7 +751,7 @@ function endGame(w, c) {
     saveDB(); openF = S.folder; tab = 'rec'; S = null; hist = []; saveS();
     $('win').classList.remove('show'); showView('home');
   } else {
-    S.score = [0, 0]; S.xp = [0, 0]; S.log = [[], []]; S.vs = 8; hist = [];
+    S.score = [0, 0]; S.xp = [0, 0]; S.log = [[], []]; S.vs = 8; S.first = null; hist = [];
     say(c !== undefined ? nm(c) + ' concède la manche ' + S.games.length + '. Manche ' + (S.games.length + 1) + ' : c\'est parti !' : 'Manche ' + (S.games.length + 1) + ' : c\'est parti !'); saveS(); render();
   }
 }
