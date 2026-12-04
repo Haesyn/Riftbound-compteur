@@ -37,7 +37,7 @@ input[type=text],select{min-height:44px;border-radius:10px;border:1px solid var(
 .home{max-width:560px;margin:0 auto;padding:0 16px calc(96px + env(safe-area-inset-bottom));display:grid;gap:16px}
 .pane{display:grid;gap:16px}
 .home.nohero{padding-top:max(20px,env(safe-area-inset-top))}
-.tabs{position:fixed;left:0;right:0;bottom:0;z-index:4;max-width:560px;margin:0 auto;display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding:6px 8px max(8px,env(safe-area-inset-bottom));background:rgba(10,10,11,.94);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border-top:1px solid var(--hair)}
+.tabs{position:fixed;left:0;right:0;bottom:0;z-index:4;max-width:560px;margin:0 auto;display:grid;grid-template-columns:repeat(4,1fr);gap:4px;padding:6px 8px max(8px,env(safe-area-inset-bottom));background:rgba(10,10,11,.94);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border-top:1px solid var(--hair)}
 .tabs button{border:0;background:none;display:grid;justify-items:center;gap:3px;min-height:56px;padding:4px;font-size:12px;font-weight:600;color:var(--mut)}
 .tabs svg{width:24px;height:24px}
 .tabs button[aria-current=page]{color:var(--gold2)}
@@ -93,6 +93,21 @@ h2.ch{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 .dn{display:flex;align-items:center;gap:8px;min-width:0;font-size:14px;overflow:hidden;white-space:nowrap}
 .dn.r{justify-content:flex-end}
 .pname small{display:block;font:500 12px Inter,sans-serif;color:var(--mut);margin-top:2px}
+.tree{display:grid;gap:6px}
+#org .row{flex-wrap:nowrap}#org .row input,#org .row select{min-width:0;flex:1 1 auto}
+#org .ochk{display:flex;flex-direction:row;grid-template-columns:none;color:#efece6}
+.trow{display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:48px;padding:0 14px 0 calc(14px + var(--d) * 18px);background:var(--card2);text-align:left;font-size:16px}
+.trow.open{border-color:var(--gold);color:var(--gold2)}
+.tn{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tn i{font-style:normal;color:var(--gold);margin-right:6px}
+.tc{flex:none;font-size:13px;color:var(--mut)}
+.tact{display:grid;gap:8px;margin-left:calc(var(--d) * 18px);padding:10px 0 10px 12px;border-left:2px solid var(--gold)}
+.olist{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.ochk{display:flex;gap:12px;align-items:center;padding:10px 12px;border-radius:12px;background:var(--card2);cursor:pointer}
+.ochk input{flex:none;width:22px;height:22px;accent-color:#d4af5a}
+.ochk span{min-width:0;font-size:15px}
+.ochk small{display:block;color:var(--mut);font-size:12px;margin-top:2px}
+.omove{position:sticky;bottom:calc(84px + env(safe-area-inset-bottom));display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;padding:10px;border-radius:14px;background:rgba(20,20,22,.96);border:1px solid var(--hair);box-shadow:0 8px 30px rgba(0,0,0,.6)}
 .pcount{font-size:13px;color:var(--mut);white-space:nowrap}
 .prow button{min-height:36px;font-size:13px;padding:0 10px}
 .hero{position:relative;overflow:hidden;margin:0 -16px;padding:max(40px,env(safe-area-inset-top)) 20px 30px;background:radial-gradient(90% 120% at 85% 0%,rgba(212,175,90,.16),transparent 60%),var(--grain),var(--bg);border-bottom:1px solid var(--hair)}
@@ -229,6 +244,7 @@ html.rotL .box,html.rotR .box{max-height:calc(100vw - 32px)}
 .dice{flex:none;display:grid;place-items:center;width:36px;height:36px;min-height:36px;padding:0;border-radius:10px;color:var(--gold2);border:1px solid var(--gold);background:rgba(212,175,90,.08)}
 .dice svg{width:20px;height:20px}
 .toast{position:fixed;left:50%;top:50%;z-index:6;padding:14px 22px;border-radius:14px;background:rgba(10,10,11,.92);border:1px solid var(--gold);font:800 22px Cinzel,serif;color:var(--gold2);white-space:nowrap;pointer-events:none;transform:translate(-50%,-50%);animation:pop 1.8s ease forwards}
+.toast.small{font:600 15px Inter,sans-serif;top:auto;bottom:calc(150px + env(safe-area-inset-bottom));white-space:normal;text-align:center;max-width:86vw}
 .toast.flip{transform:translate(-50%,-50%) rotate(180deg)}
 @keyframes pop{0%{opacity:0}12%{opacity:1}80%{opacity:1}100%{opacity:0}}
 .ring{position:absolute!important;inset:0;z-index:5!important;pointer-events:none;border:3px solid var(--gold2);box-shadow:inset 0 0 50px rgba(212,175,90,.35);opacity:0;transition:opacity .08s}
@@ -280,7 +296,7 @@ html.rotL .box,html.rotR .box{max-height:calc(100vw - 32px)}
 .mi svg{width:20px;height:20px;color:var(--gold);flex:none}
 .mi small{flex-basis:100%;margin-top:-6px;font-size:12px;font-weight:500;color:var(--mut)}
 .mi.danger{color:#e9a297}
-#rec button.danger{color:#e9a297;border-color:rgba(233,162,151,.35)}
+#rec button.danger,#org button.danger{color:#e9a297;border-color:rgba(233,162,151,.35)}
 .grp summary{min-height:54px;display:flex;align-items:center;padding:0 16px;font-weight:600;cursor:pointer;list-style:none}
 .grp summary::-webkit-details-marker{display:none}
 .grp summary::after{content:"";margin-left:auto;width:8px;height:8px;border-right:1.5px solid var(--gold);border-bottom:1.5px solid var(--gold);transform:rotate(45deg);transition:transform .15s}
@@ -340,6 +356,7 @@ html.rotL .box,html.rotR .box{max-height:calc(100vw - 32px)}
   </div>
   <div class="pane" id="t-rec" hidden><section class="card" id="rec"></section></div>
   <div class="pane" id="t-stats" hidden><section class="card" id="stats"></section></div>
+  <div class="pane" id="t-org" hidden><section class="card" id="org"></section></div>
   <p class="note">Les parties sont enregistrées sur cet appareil, dans ce navigateur.</p>
   <p class="note legal ddsel">Projet de fan non officiel. Compteur Riftbound n'est pas approuvé par Riot Games et ne reflète pas les opinions de Riot Games ni de quiconque officiellement impliqué dans la production ou la gestion de ses propriétés. Riot Games et toutes les propriétés associées sont des marques ou des marques déposées de Riot Games, Inc. Illustrations chargées depuis Data Dragon (Riot Games).</p>
 
@@ -347,6 +364,7 @@ html.rotL .box,html.rotR .box{max-height:calc(100vw - 32px)}
     <button data-tab="home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l9.5 9.5-9.5 9.5L2.5 12z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M12 8l4 4-4 4-4-4z" fill="currentColor"/></svg>Accueil</button>
     <button data-tab="rec"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h12M8 12h12M8 18h12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><path d="M4 4.5l1.5 1.5L4 7.5 2.5 6zM4 10.5l1.5 1.5L4 13.5 2.5 12zM4 16.5l1.5 1.5L4 19.5 2.5 18z" fill="currentColor"/></svg>Matchs</button>
     <button data-tab="stats"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V12M10 20V5M16 20V9M22 20H2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>Stats</button>
+    <button data-tab="org"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 6.5a2 2 0 0 1 2-2h4.2l2 2.2h8.8a2 2 0 0 1 2 2v9.8a2 2 0 0 1-2 2h-15a2 2 0 0 1-2-2z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M8 13.5h8M12 9.5v8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>Rangement</button>
   </nav>
 </main>
 
@@ -461,7 +479,7 @@ html.rotL .box,html.rotR .box{max-height:calc(100vw - 32px)}
 <script>
 {
 const DD_ON = true;
-const APP_V = '20261204034921';
+const APP_V = '20261204035228';
 const $ = id => document.getElementById(id);
 const K_P = 'riftbound-prefs', K_M = 'riftbound-match', K_DB = 'riftbound-db', CK = 'riftbound-dd-v2';
 const DD = 'https://ddragon.leagueoflegends.com';
@@ -675,8 +693,76 @@ function folderOpts(sel, all) {
   const walk = (p, d) => kids(p).forEach(f => { out.push('<option value="' + esc(f) + '"' + (f === sel ? ' selected' : '') + '>' + '\u2003'.repeat(d) + (d ? '› ' : '') + esc(leaf(f)) + '</option>'); walk(f, d + 1) });
   walk('', 0); return out.join('');
 }
+let orgOpen = null, orgSrc = null;
+const orgSel = new Set();
+function fixPaths(map) {
+  DB.matches.forEach(m => m.folder = map(m.folder));
+  P.folder = map(P.folder); if (S) { S.folder = map(S.folder); saveS() }
+  if (statF) statF = map(statF); if (openF) openF = map(openF); if (orgOpen) orgOpen = map(orgOpen); if (orgSrc) orgSrc = map(orgSrc);
+  saveDB(); saveP();
+}
+function relocate(from, to) {
+  if (!to || to === from) return;
+  const map = f => under(f, from) ? to + String(f).slice(from.length) : f;
+  DB.folders = [...new Set(DB.folders.map(map))]; fixPaths(map);
+}
+function destOpts(f) {
+  const out = ['<option value=""' + (parent(f) ? '' : ' selected') + '>Racine (dossier principal)</option>'];
+  const walk = (p, d) => kids(p).forEach(x => { if (under(x, f)) return; out.push('<option value="' + esc(x) + '"' + (x === parent(f) ? ' selected' : '') + '>' + ' '.repeat(d) + (d ? '› ' : '') + esc(leaf(x)) + '</option>'); walk(x, d + 1) });
+  walk('', 0); return out.join('');
+}
+function renderOrg() {
+  if (orgOpen && !DB.folders.includes(orgOpen)) orgOpen = null;
+  if (orgSrc && !DB.folders.includes(orgSrc)) orgSrc = null;
+  const tot = f => DB.matches.filter(m => under(m.folder, f)).length;
+  const rows = []; const walk = (p, d) => kids(p).forEach(f => { rows.push([f, d]); walk(f, d + 1) }); walk('', 0);
+  let out = '<h2>Rangement</h2><p class="note">Touche un dossier pour le renommer, le déplacer, y ajouter un sous-dossier ou le supprimer.</p><div class="tree">' + rows.map(([f, d]) => {
+    const prot = DEF_F.includes(f), n = tot(f);
+    let h = '<button class="trow' + (f === orgOpen ? ' open' : '') + '" data-of="' + esc(f) + '" style="--d:' + d + '" aria-expanded="' + (f === orgOpen) + '"><span class="tn">' + (d ? '<i>›</i>' : '') + esc(leaf(f)) + '</span><span class="tc">' + n + ' partie' + (n > 1 ? 's' : '') + '</span></button>';
+    if (f === orgOpen) h += '<div class="tact" style="--d:' + d + '">' + (prot ? '<p class="note">Dossier de base : il ne peut pas être renommé, déplacé ni supprimé.</p>' :
+      '<form class="row" data-ren><input type="text" maxlength="40" value="' + esc(leaf(f)) + '" aria-label="Nouveau nom"><button style="flex:0 0 auto">Renommer</button></form>' +
+      '<form class="row" data-mv><select aria-label="Déplacer dans">' + destOpts(f) + '</select><button style="flex:0 0 auto">Déplacer</button></form>') +
+      '<form class="row" data-sub><input type="text" maxlength="40" placeholder="Nouveau sous-dossier" aria-label="Nom du sous-dossier"><button style="flex:0 0 auto">Créer</button></form>' +
+      '<button data-osrc>Ranger les parties de ce dossier</button>' +
+      (prot ? '' : '<button class="danger" data-odel>Supprimer le dossier' + (kids(f).length ? ' et ses sous-dossiers' : '') + (n ? ' (' + (n > 1 ? 'ses ' + n + ' parties vont' : 'sa partie va') + ' dans « ' + esc(leaf(parent(f) || 'Perso')) + ' »)' : '') + '</button>') + '</div>';
+    return h;
+  }).join('') + '</div><form class="row" data-root><input type="text" maxlength="40" placeholder="Nouveau dossier principal" aria-label="Nom du nouveau dossier principal"><button style="flex:0 0 auto">Créer</button></form>';
+  const ms = DB.matches.filter(m => orgSrc === null || m.folder === orgSrc).sort((a, b) => b.date - a.date);
+  [...orgSel].forEach(id => { if (!ms.some(m => m.id === id)) orgSel.delete(id) });
+  out += '<h3 id="oparts">Ranger des parties</h3><select id="osrc" aria-label="Parties à afficher"><option value="*"' + (orgSrc === null ? ' selected' : '') + '>Toutes les parties</option>' + folderOpts(orgSrc) + '</select>';
+  if (!ms.length) out += '<p class="empty">Aucune partie ici.</p>';
+  else {
+    const all = orgSel.size === ms.length;
+    out += '<button data-oall>' + (all ? 'Tout désélectionner' : 'Tout sélectionner (' + ms.length + ')') + '</button><ul class="olist">' + ms.map(m => '<li><label class="ochk"><input type="checkbox" data-om="' + esc(m.id) + '"' + (orgSel.has(m.id) ? ' checked' : '') + '><span>' + esc(pname(m, 0)) + ' ' + m.wins[0] + ' – ' + m.wins[1] + ' ' + esc(pname(m, 1)) + '<small>' + esc(when(m.date)) + ' · ' + esc(label(m.folder)) + '</small></span></label></li>').join('') + '</ul>';
+    out += '<div class="omove"><select id="odst" aria-label="Dossier de destination">' + folderOpts(orgSrc || P.folder) + '</select><button class="main" data-ogo' + (orgSel.size ? '' : ' disabled') + '>Déplacer (' + orgSel.size + ')</button></div>';
+  }
+  $('org').innerHTML = out;
+}
+$('org').addEventListener('click', e => {
+  const t = e.target.closest('button'); if (!t || t.type === 'submit' && t.form) return;
+  if (t.dataset.of !== undefined) { orgOpen = orgOpen === t.dataset.of ? null : t.dataset.of; renderOrg() }
+  else if (t.dataset.osrc !== undefined) { orgSrc = orgOpen; orgSel.clear(); renderOrg(); $('oparts').scrollIntoView({ block: 'start' }) }
+  else if (t.dataset.oall !== undefined) { const ms = DB.matches.filter(m => orgSrc === null || m.folder === orgSrc); if (orgSel.size === ms.length) orgSel.clear(); else ms.forEach(m => orgSel.add(m.id)); renderOrg() }
+  else if (t.dataset.ogo !== undefined) { const d = $('odst').value; DB.matches.forEach(m => { if (orgSel.has(m.id)) m.folder = d }); const n = orgSel.size; orgSel.clear(); saveDB(); renderOrg(); toastMsg(n + ' partie' + (n > 1 ? 's déplacées' : ' déplacée') + ' dans « ' + leaf(d) + ' »') }
+  else if (t.dataset.odel !== undefined) arm(t, () => { const f = orgOpen, dst = parent(f) || 'Perso'; DB.folders = DB.folders.filter(x => !under(x, f)); fixPaths(x => under(x, f) ? dst : x); orgOpen = null; renderOrg() });
+});
+$('org').addEventListener('change', e => {
+  const t = e.target;
+  if (t.dataset.om !== undefined) { t.checked ? orgSel.add(t.dataset.om) : orgSel.delete(t.dataset.om); const b = $('org').querySelector('[data-ogo]'); b.disabled = !orgSel.size; b.textContent = 'Déplacer (' + orgSel.size + ')' }
+  else if (t.id === 'osrc') { orgSrc = t.value === '*' ? null : t.value; orgSel.clear(); renderOrg() }
+});
+$('org').addEventListener('submit', e => {
+  e.preventDefault(); const fm = e.target, v = (fm.querySelector('input') || {}).value;
+  if (fm.dataset.ren !== undefined) { const n = String(v).split(SEP).join('-').trim(); if (n) relocate(orgOpen, (parent(orgOpen) ? parent(orgOpen) + SEP : '') + n) }
+  else if (fm.dataset.mv !== undefined) { const p = fm.querySelector('select').value; if (!(p && under(p, orgOpen))) relocate(orgOpen, (p ? p + SEP : '') + leaf(orgOpen)) }
+  else if (fm.dataset.sub !== undefined) { const f = mkFolder(orgOpen, v); if (f) orgOpen = f }
+  else if (fm.dataset.root !== undefined) mkFolder('', v);
+  renderOrg();
+});
+function toastMsg(txt) { const t = document.createElement('div'); t.className = 'toast small'; t.textContent = txt; document.body.appendChild(t); setTimeout(() => t.remove(), 1900) }
 function renderHome() {
-  ['home', 'rec', 'stats'].forEach(t => $('t-' + t).hidden = tab !== t);
+  ['home', 'rec', 'stats', 'org'].forEach(t => $('t-' + t).hidden = tab !== t);
+  if (tab === 'org') renderOrg();
   document.querySelector('.hero').hidden = tab !== 'home'; $('home').classList.toggle('nohero', tab !== 'home');
   document.querySelectorAll('[data-tab]').forEach(b => b.toggleAttribute('aria-current', false) || (b.dataset.tab === tab && b.setAttribute('aria-current', 'page')));
   if (tab === 'stats') renderStats();
