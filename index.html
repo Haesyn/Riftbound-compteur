@@ -73,6 +73,26 @@ h2.ch{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 .favs{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px;scrollbar-width:none}
 .favs button{flex:none;min-height:36px;font-size:14px;border-radius:99px;padding:0 14px}
 .favs button[aria-pressed="true"]{background:linear-gradient(180deg,var(--gold2),var(--gold));color:#0a0a0b;border-color:var(--gold)}
+.mebtn{flex:none;min-height:30px!important;padding:0 10px!important;border-radius:99px!important;font-size:12px!important;font-weight:800;color:var(--mut)}
+.mebtn[aria-pressed="true"]{background:linear-gradient(180deg,var(--gold2),var(--gold));color:#0a0a0b;border-color:var(--gold)}
+.vseg{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;border-radius:14px;background:var(--card2)}
+.vseg button{min-height:38px;border:none;font-size:14px;color:var(--mut)}
+.vseg button[aria-pressed="true"]{background:rgba(212,175,90,.14);color:var(--gold2)}
+.h2hsel{display:grid;grid-template-columns:1fr auto 1fr;gap:8px;align-items:center}
+.h2hsel button{min-height:44px;width:44px;padding:0;font-size:18px;color:var(--gold2)}
+.h2hscore{display:flex;align-items:flex-start;justify-content:center;gap:18px;text-align:center}
+.h2hscore div{display:grid;gap:2px;min-width:0}
+.h2hscore b{font:800 44px/1 Cinzel,serif;color:var(--gold2)}
+.h2hscore span{font-size:13px;color:var(--mut);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:130px}
+.h2hscore i{font-style:normal;font:700 28px/44px Cinzel,serif;color:var(--mut)}
+.h2hbar{height:6px;border-radius:99px;background:rgba(255,255,255,.08);overflow:hidden}
+.h2hbar i{display:block;height:100%;background:linear-gradient(90deg,var(--gold),var(--gold2))}
+.duos{display:grid;gap:6px}
+.duo{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:10px;padding:8px 10px;border-radius:12px;background:var(--card2)}
+.duo b{font:800 16px Cinzel,serif;color:var(--gold2)}
+.dn{display:flex;align-items:center;gap:8px;min-width:0;font-size:14px;overflow:hidden;white-space:nowrap}
+.dn.r{justify-content:flex-end}
+.pname small{display:block;font:500 12px Inter,sans-serif;color:var(--mut);margin-top:2px}
 .pcount{font-size:13px;color:var(--mut);white-space:nowrap}
 .prow button{min-height:36px;font-size:13px;padding:0 10px}
 .hero{position:relative;overflow:hidden;margin:0 -16px;padding:max(40px,env(safe-area-inset-top)) 20px 30px;background:radial-gradient(90% 120% at 85% 0%,rgba(212,175,90,.16),transparent 60%),var(--grain),var(--bg);border-bottom:1px solid var(--hair)}
@@ -441,7 +461,7 @@ html.rotL .box,html.rotR .box{max-height:calc(100vw - 32px)}
 <script>
 {
 const DD_ON = true;
-const APP_V = '20261204033958';
+const APP_V = '20261204034348';
 const $ = id => document.getElementById(id);
 const K_P = 'riftbound-prefs', K_M = 'riftbound-match', K_DB = 'riftbound-db', CK = 'riftbound-dd-v2';
 const DD = 'https://ddragon.leagueoflegends.com';
@@ -464,9 +484,22 @@ const pname = (m, p) => profName(pkey(m, p)) || m.names[p];
 let S = load(K_M, null), hist = [], openF = null, bumped = -1;
 if (S && !S.log) S.log = [[], []];
 if (!DB.sep2) { const mig = f => typeof f === 'string' ? f.split('/').join(SEP) : f; DB.folders = DB.folders.map(mig); DB.matches.forEach(m => m.folder = mig(m.folder)); P.folder = mig(P.folder); if (S) S.folder = mig(S.folder); DB.sep2 = 1; store(K_DB, DB); store(K_P, P); if (S) store(K_M, S) }
-const isFav = id => !!(id && DB.profiles.some(q => q.id === id && q.f));
-const profs = () => DB.profiles.slice().sort((a, b) => (!!b.f - !!a.f) || a.n.localeCompare(b.n, 'fr'));
-function fillFav() { [0, 1].forEach(p => { if (P.pids[p]) return; const x = profs().find(q => q.f && !P.pids.includes(q.id)); if (x) { P.pids[p] = x.id; P.names[p] = x.n } }); store(K_P, P) }
+if (DB.me && !DB.profiles.some(q => q.id === DB.me)) delete DB.me;
+const isFav = id => !!(id && (id === DB.me || DB.profiles.some(q => q.id === id && q.f)));
+const profs = () => DB.profiles.slice().sort((a, b) => ((b.id === DB.me) - (a.id === DB.me)) || (isFav(b.id) - isFav(a.id)) || a.n.localeCompare(b.n, 'fr'));
+const isTourn = f => String(f || '').split(SEP)[0].toLowerCase().startsWith('tournoi');
+function lastOpp(id) {
+  if (!id) return '';
+  for (const m of DB.matches.slice().sort((a, b) => b.date - a.date)) { const p = [0, 1].find(q => pkey(m, q) === id); if (p === undefined) continue; const o = pkey(m, 1 - p); if (profName(o)) return o }
+  return '';
+}
+function setPid(p, id) { P.pids[p] = id; P.names[p] = profName(id) || 'Joueur ' + (p + 1) }
+function fillFav() {
+  if (!P.pids[0] && DB.me && P.pids[1] !== DB.me) setPid(0, DB.me);
+  if (!P.pids[1] && !isTourn(P.folder)) { const o = lastOpp(P.pids[0]); if (o && o !== P.pids[0]) setPid(1, o) }
+  [0, 1].forEach(p => { if (P.pids[p]) return; const x = profs().find(q => isFav(q.id) && !P.pids.includes(q.id)); if (x) setPid(p, x.id) });
+  store(K_P, P);
+}
 fillFav();
 const today = () => new Date().toLocaleDateString('fr-FR');
 function mkFolder(par, n) {
@@ -503,7 +536,7 @@ function showView(v) {
   if (v === 'home') renderHome(); else render();
   window.scrollTo(0, 0);
 }
-let tab = 'home', statF = '', statP = '', statC = '';
+let tab = 'home', statF = '', statP = '', statC = '', statV = 'all', statA = '', statB = '', statInit = false;
 function genDemo() {
   const R = n => Math.floor(Math.random() * n), pick = a => a[R(a.length)];
   const people = ['Kylian', 'Max', 'Léa', 'Hugo', 'Inès', 'Tom'];
@@ -528,7 +561,7 @@ function genDemo() {
   if (!DB.folders.includes('Démo')) DB.folders.push('Démo');
   DB.matches = DB.matches.concat(out).sort((x, y) => y.date - x.date); saveDB();
 }
-function setTab(t) { tab = t; renderHome(); window.scrollTo(0, 0) }
+function setTab(t) { if (t === 'stats' && !statInit) { statInit = true; statP = DB.me || '' } tab = t; renderHome(); window.scrollTo(0, 0) }
 document.querySelectorAll('[data-tab]').forEach(b => b.addEventListener('click', () => setTab(b.dataset.tab)));
 function renderStats() {
   const inF = DB.matches.filter(m => !statF || under(m.folder, statF));
@@ -542,8 +575,9 @@ function renderStats() {
   const pe = Object.entries(people).sort((a, b) => (isFav(b[0]) - isFav(a[0])) || a[1].localeCompare(b[1], 'fr'));
   const po1 = ([k, n]) => '<option value="' + esc(k) + '"' + (k === me ? ' selected' : '') + '>' + (isFav(k) ? '★ ' : '') + esc(n) + '</option>';
   const po = '<option value="">Tous les joueurs</option>' + pe.map(po1).join('');
-  const fv = profs().filter(x => x.f);
-  const chips = fv.length ? '<div class="favs" role="group" aria-label="Favoris"><button data-sp="" aria-pressed="' + !me + '">Tous</button>' + fv.map(x => '<button data-sp="' + esc(x.id) + '" aria-pressed="' + (x.id === me) + '">★ ' + esc(x.n) + '</button>').join('') + '</div>' : '';
+  const fv = profs().filter(x => isFav(x.id));
+  const chips = fv.length ? '<div class="favs" role="group" aria-label="Favoris"><button data-sp="" aria-pressed="' + !me + '">Tous</button>' + fv.map(x => '<button data-sp="' + esc(x.id) + '" aria-pressed="' + (x.id === me) + '">' + (x.id === DB.me ? 'Moi' : '★ ' + esc(x.n)) + '</button>').join('') + '</div>' : '';
+  const vtabs = '<div class="vseg" role="group" aria-label="Vue"><button data-sv="all" aria-pressed="' + (statV === 'all') + '">Vue d\'ensemble</button><button data-sv="h2h" aria-pressed="' + (statV === 'h2h') + '">Face-à-face</button></div>';
   const filters = chips + '<div class="two"><select id="sp" aria-label="Joueur">' + po + '</select><select id="sf" aria-label="Dossier">' + fo + '</select></div>';
   const tile = (v, l) => '<div class="tile"><b>' + v + '</b><span>' + l + '</span></div>';
   const pct = (v, n) => n ? Math.round(v / n * 100) : 0;
@@ -557,6 +591,7 @@ function renderStats() {
   const durTxt = list => { const d = list.filter(m => m.dur > 0).map(m => m.dur); if (!d.length) return '–'; const a = Math.round(d.reduce((x, y) => x + y, 0) / d.length / 60000); return a < 1 ? '< 1 min' : a + ' min' };
   // rows = [match, side] pairs from the analysed point of view
   const rows = me ? ms.map(m => [m, side(m)]) : ms.flatMap(m => [[m, 0], [m, 1]]);
+  if (statV === 'h2h') { $('stats').innerHTML = renderH2H(people, pe, fo, tile, pct, durTxt, cic); return }
   if (statC) {
     const cr = rows.filter(([m, p]) => m.champs && m.champs[p] === statC);
     const cn = cname(statC);
@@ -573,7 +608,7 @@ function renderStats() {
     out += origin('Origine des points avec ' + cn);
     $('stats').innerHTML = out; return;
   }
-  let out = '<h2>' + (me ? 'Stats de ' + esc(people[me]) : 'Statistiques') + '</h2>' + filters;
+  let out = '<h2>' + (me ? (me === DB.me ? 'Mes stats' : 'Stats de ' + esc(people[me])) : 'Statistiques') + '</h2>' + vtabs + filters;
   if (!ms.length) { $('stats').innerHTML = out + '<p class="empty">Termine une partie pour voir les statistiques ici.</p>'; return }
   if (me) {
     const V = ms.filter(m => m.winner === side(m)).length;
@@ -596,10 +631,37 @@ function renderStats() {
   out += origin(me ? 'Origine de ses points' : 'Origine des points');
   $('stats').innerHTML = out;
 }
-$('stats').addEventListener('change', e => { if (e.target.id === 'sf') statF = e.target.value; else if (e.target.id === 'sp') statP = e.target.value; else return; renderStats() });
+$('stats').addEventListener('change', e => { const id = e.target.id; if (id === 'sf') statF = e.target.value; else if (id === 'sp') statP = e.target.value; else if (id === 'ha') statA = e.target.value; else if (id === 'hb') statB = e.target.value; else return; renderStats() });
+function renderH2H(people, pe, fo, tile, pct, durTxt, cic) {
+  const keys = pe.map(([k]) => k);
+  if (!keys.includes(statA)) statA = (DB.me && keys.includes(DB.me) ? DB.me : statP && keys.includes(statP) ? statP : keys[0]) || '';
+  const opps = {}; DB.matches.forEach(m => { const p = [0, 1].find(q => pkey(m, q) === statA); if (p !== undefined) { const o = pkey(m, 1 - p); opps[o] = (opps[o] || 0) + 1 } });
+  if (!keys.includes(statB) || statB === statA) statB = Object.keys(opps).sort((a, b) => (isFav(b) - isFav(a)) || opps[b] - opps[a]).find(k => k !== statA && keys.includes(k)) || keys.find(k => k !== statA) || '';
+  const sel = (id, v, lab) => '<select id="' + id + '" aria-label="' + lab + '">' + pe.map(([k, n]) => '<option value="' + esc(k) + '"' + (k === v ? ' selected' : '') + '>' + (isFav(k) ? '★ ' : '') + esc(n) + '</option>').join('') + '</select>';
+  const vt = '<div class="vseg" role="group" aria-label="Vue"><button data-sv="all" aria-pressed="false">Vue d\'ensemble</button><button data-sv="h2h" aria-pressed="true">Face-à-face</button></div>';
+  let out = '<h2>Face-à-face</h2>' + vt + '<div class="h2hsel">' + sel('ha', statA, 'Premier joueur') + '<button data-hswap aria-label="Échanger">⇄</button>' + sel('hb', statB, 'Second joueur') + '</div><select id="sf" aria-label="Dossier">' + fo + '</select>';
+  if (!statA || !statB) return out + '<p class="empty">Il faut au moins deux joueurs pour un face-à-face.</p>';
+  const A = people[statA], B = people[statB];
+  const ms = DB.matches.filter(m => (!statF || under(m.folder, statF)) && [0, 1].some(p => pkey(m, p) === statA && pkey(m, 1 - p) === statB)).sort((a, b) => b.date - a.date);
+  if (!ms.length) return out + '<p class="empty">' + esc(A) + ' et ' + esc(B) + ' ne se sont pas encore affrontés' + (statF ? ' dans ce dossier' : '') + '.</p>';
+  const sa = m => [0, 1].find(p => pkey(m, p) === statA);
+  let va = 0, ga = 0, gb = 0, pa = 0, pb = 0, gn = 0, aa = 0, ab = 0;
+  ms.forEach(m => { const p = sa(m); if (m.winner === p) va++; m.games.forEach(g => { gn++; g.w === p ? ga++ : gb++; pa += g.s[p]; pb += g.s[1 - p]; if (g.c === p) aa++; else if (g.c === 1 - p) ab++ }) });
+  const vb = ms.length - va, avg = v => gn ? (v / gn).toFixed(1).replace('.', ',') : '–';
+  out += '<div class="h2hscore"><div><b>' + va + '</b><span>' + esc(A) + '</span></div><i>–</i><div><b>' + vb + '</b><span>' + esc(B) + '</span></div></div>';
+  out += '<div class="h2hbar"><i style="width:' + pct(va, ms.length) + '%"></i></div>';
+  out += '<div class="tiles">' + tile(ms.length, 'match' + (ms.length > 1 ? 's' : '')) + tile(ga + '–' + gb, 'manches') + tile(avg(pa) + ' – ' + avg(pb), 'points par manche') + tile(durTxt(ms), 'durée moyenne') + (aa + ab ? tile(aa + '–' + ab, 'abandons') : '') + '</div>';
+  const duo = {}; ms.forEach(m => { const p = sa(m); if (!m.champs || !m.champs[p] || !m.champs[1 - p]) return; const k = m.champs[p] + '|' + m.champs[1 - p]; const e = duo[k] || (duo[k] = { a: m.champs[p], b: m.champs[1 - p], w: 0, l: 0 }); m.winner === p ? e.w++ : e.l++ });
+  const dl = Object.values(duo).sort((x, y) => (y.w + y.l) - (x.w + x.l));
+  if (dl.length) out += '<h3>Duels de légendes</h3><div class="duos">' + dl.map(e => '<div class="duo"><span class="dn">' + cic(e.a) + esc(cname(e.a)) + '</span><b>' + e.w + '–' + e.l + '</b><span class="dn r">' + esc(cname(e.b)) + cic(e.b) + '</span></div>').join('') + '</div>';
+  out += '<h3>Derniers matchs</h3><ul class="mlist">' + ms.slice(0, 5).map(m => { const p = sa(m); return '<li class="mitem"><div class="mtop"><span>' + esc(when(m.date)) + '</span><span>' + esc(label(m.folder)) + '</span></div><div class="mres">' + (m.winner === p ? '<b>' + esc(A) + '</b>' : esc(A)) + ' ' + m.wins[p] + ' – ' + m.wins[1 - p] + ' ' + (m.winner !== p ? '<b>' + esc(B) + '</b>' : esc(B)) + '</div></li>' }).join('') + '</ul>';
+  return out;
+}
 $('stats').addEventListener('click', e => {
   const c = e.target.closest('[data-champ]'), b = e.target.closest('[data-cback]');
   const sp = e.target.closest('[data-sp]'); if (sp) { statP = sp.dataset.sp; renderStats(); return }
+  const sv = e.target.closest('[data-sv]'); if (sv) { statV = sv.dataset.sv; statC = ''; renderStats(); return }
+  const sw = e.target.closest('[data-hswap]'); if (sw) { [statA, statB] = [statB, statA]; renderStats(); return }
   if (c) { statC = c.dataset.champ; renderStats(); window.scrollTo(0, 0) } else if (b) { statC = ''; renderStats() }
 });
 $('stats').addEventListener('keydown', e => { const c = e.target.closest('[data-champ]'); if (c && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); c.click() } });
@@ -620,10 +682,10 @@ function renderHome() {
   if (tab === 'stats') renderStats();
   document.querySelectorAll('[data-fmt]').forEach(b => b.setAttribute('aria-pressed', +b.dataset.fmt === P.fmt));
   let sel;
-  const opt = x => '<option value="' + esc(x.id) + '"' + (x.id === sel ? ' selected' : '') + '>' + (x.f ? '★ ' : '') + esc(x.n) + '</option>';
-  const popts = s0 => { sel = s0; const fv = profs().filter(x => x.f), ot = profs().filter(x => !x.f); return (fv.length ? '<optgroup label="Favoris">' + fv.map(opt).join('') + '</optgroup>' + (ot.length ? '<optgroup label="Autres profils">' + ot.map(opt).join('') + '</optgroup>' : '') : ot.map(opt).join('')) + '<option value=""' + (sel ? '' : ' selected') + '>Invité</option>' };
+  const opt = x => '<option value="' + esc(x.id) + '"' + (x.id === sel ? ' selected' : '') + '>' + (isFav(x.id) ? '★ ' : '') + esc(x.n) + (x.id === DB.me ? ' (moi)' : '') + '</option>';
+  const popts = s0 => { sel = s0; const fv = profs().filter(x => isFav(x.id)), ot = profs().filter(x => !isFav(x.id)); return (fv.length ? '<optgroup label="Favoris">' + fv.map(opt).join('') + '</optgroup>' + (ot.length ? '<optgroup label="Autres profils">' + ot.map(opt).join('') + '</optgroup>' : '') : ot.map(opt).join('')) + '<option value=""' + (sel ? '' : ' selected') + '>Invité</option>' };
   [0, 1].forEach(p => { if (P.pids[p] && !profName(P.pids[p])) P.pids[p] = ''; $('hp' + p).innerHTML = popts(P.pids[p]) });
-  $('plist').innerHTML = DB.profiles.length ? profs().map(x => { const n = DB.matches.filter(m => [0, 1].some(p => pkey(m, p) === x.id)).length; return '<div class="prow' + (x.f ? ' fav' : '') + '"><button class="star" data-fav="' + esc(x.id) + '" aria-pressed="' + !!x.f + '" aria-label="' + (x.f ? 'Retirer ' + esc(x.n) + ' des favoris' : 'Mettre ' + esc(x.n) + ' en favori') + '">' + (x.f ? '★' : '☆') + '</button><span class="pname">' + esc(x.n) + '</span><span class="pcount">' + n + ' partie' + (n > 1 ? 's' : '') + '</span><button data-delp="' + esc(x.id) + '">Supprimer</button></div>' }).join('') : '<p class="empty">Crée un profil par joueur pour suivre ses stats d\'une partie à l\'autre.</p>';
+  $('plist').innerHTML = DB.profiles.length ? profs().map(x => { const n = DB.matches.filter(m => [0, 1].some(p => pkey(m, p) === x.id)).length; const fa = isFav(x.id), mi = x.id === DB.me; return '<div class="prow' + (fa ? ' fav' : '') + '"><button class="star" data-fav="' + esc(x.id) + '" aria-pressed="' + fa + '" aria-label="' + (fa ? 'Retirer ' + esc(x.n) + ' des favoris' : 'Mettre ' + esc(x.n) + ' en favori') + '"' + (mi ? ' disabled' : '') + '>' + (fa ? '★' : '☆') + '</button><span class="pname">' + esc(x.n) + '<small>' + n + ' partie' + (n > 1 ? 's' : '') + '</small></span><button class="mebtn" data-me="' + esc(x.id) + '" aria-pressed="' + mi + '" aria-label="' + (mi ? esc(x.n) + ' est ton profil' : 'Définir ' + esc(x.n) + ' comme ton profil') + '">Moi</button><button data-delp="' + esc(x.id) + '">Supprimer</button></div>' }).join('') : '<p class="empty">Crée un profil par joueur pour suivre ses stats d\'une partie à l\'autre.</p>';
   if (!DB.folders.includes(P.folder)) P.folder = DB.folders[0];
   $('hf').innerHTML = folderOpts(P.folder);
   $('hfAdd').textContent = '+ Nouveau sous-dossier ici';
@@ -672,7 +734,11 @@ $('rec').addEventListener('submit', e => {
   P.folder = f; saveP(); renderHome();
 });
 document.querySelectorAll('[data-fmt]').forEach(b => b.addEventListener('click', () => { P.fmt = +b.dataset.fmt; saveP(); renderHome() }));
-[0, 1].forEach(p => $('hp' + p).addEventListener('change', e => { P.pids[p] = e.target.value; P.names[p] = profName(P.pids[p]) || 'Joueur ' + (p + 1); saveP() }));
+[0, 1].forEach(p => $('hp' + p).addEventListener('change', e => {
+  setPid(p, e.target.value);
+  if (p === 0 && P.pids[0] && !isTourn(P.folder)) { const o = lastOpp(P.pids[0]); if (o && o !== P.pids[0]) setPid(1, o) }
+  saveP(); renderHome();
+}));
 $('pf').addEventListener('submit', e => {
   e.preventDefault();
   const n = $('pfn').value.trim(); if (!n) return;
@@ -682,7 +748,8 @@ $('pf').addEventListener('submit', e => {
   if (free !== undefined && !P.pids.includes(x.id)) { P.pids[free] = x.id; P.names[free] = x.n; saveP() }
   $('pfn').value = ''; renderHome();
 });
-$('plist').addEventListener('click', e => { const fv = e.target.closest('[data-fav]'); if (fv) { const x = DB.profiles.find(q => q.id === fv.dataset.fav); if (x) { x.f = !x.f; if (!x.f) delete x.f; saveDB(); if (x.f) fillFav(); renderHome() } return } const t = e.target.closest('[data-delp]'); if (!t) return; arm(t, () => { const id = t.dataset.delp; DB.profiles = DB.profiles.filter(q => q.id !== id); P.pids = P.pids.map(q => q === id ? '' : q); saveDB(); saveP(); renderHome() }) });
+$('plist').addEventListener('click', e => { const fv = e.target.closest('[data-fav]'); if (fv) { const x = DB.profiles.find(q => q.id === fv.dataset.fav); if (x) { x.f = !x.f; if (!x.f) delete x.f; saveDB(); if (x.f) fillFav(); renderHome() } return }
+  const mb = e.target.closest('[data-me]'); if (mb) { const id = mb.dataset.me; if (DB.me === id) delete DB.me; else { DB.me = id; const x = DB.profiles.find(q => q.id === id); if (x) x.f = true; if (!P.pids.includes(id)) { setPid(0, id); if (P.pids[1] === id) P.pids[1] = '' } fillFav() } saveDB(); saveP(); renderHome(); return } const t = e.target.closest('[data-delp]'); if (!t) return; arm(t, () => { const id = t.dataset.delp; DB.profiles = DB.profiles.filter(q => q.id !== id); if (DB.me === id) delete DB.me; P.pids = P.pids.map(q => q === id ? '' : q); saveDB(); saveP(); renderHome() }) });
 $('hf').addEventListener('change', e => { P.folder = e.target.value; saveP(); $('hfForm').hidden = true; renderHome() });
 $('hfAdd').addEventListener('click', () => { const fm = $('hfForm'); fm.hidden = !fm.hidden; if (!fm.hidden) { $('hfn').value = leaf(P.folder) + ' du ' + today(); $('hfn').focus(); $('hfn').select() } });
 $('hfForm').addEventListener('submit', e => { e.preventDefault(); const f = mkFolder(P.folder, $('hfn').value); if (!f) return; P.folder = f; saveP(); $('hfForm').hidden = true; renderHome() });
