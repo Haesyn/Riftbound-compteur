@@ -179,7 +179,7 @@ h2.ch{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 .ring{position:absolute!important;inset:0;z-index:5!important;pointer-events:none;border:3px solid var(--gold2);box-shadow:inset 0 0 50px rgba(212,175,90,.35);opacity:0;transition:opacity .08s}
 .pl.roll .ring,.pl.pick .ring{opacity:1}
 .clk{font:700 16px/1 Inter,sans-serif;font-variant-numeric:tabular-nums;color:var(--gold2);letter-spacing:.02em}
-.cbtn{display:flex;align-items:center;gap:8px;padding:0 18px;color:var(--gold2);border-color:var(--hair)}
+.cbtn{font:800 18px/1 Inter,sans-serif;letter-spacing:.02em;min-width:64px;justify-content:center;display:flex;align-items:center;gap:8px;padding:0 18px;color:var(--gold2);border-color:var(--hair)}
 .cbtn svg{width:16px;height:16px}
 
 /* Fenêtres */
@@ -286,7 +286,7 @@ h2.ch{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
     <div class="acts"><button data-pt="1" data-t="c"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 14.5V1.5M4 2.5h8.5l-2.2 3.2 2.2 3.2H4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/></svg>Conquer</button><button data-pt="1" data-t="h"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.5l5.5 2.2v4.1c0 3.3-2.5 5.6-5.5 6.7-3-1.1-5.5-3.4-5.5-6.7V3.7z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>Hold</button><button data-pt="1" data-t="a"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1l1.8 5.2L15 8l-5.2 1.8L8 15l-1.8-5.2L1 8l5.2-1.8z" fill="currentColor"/></svg>Capacité</button></div>
   </section>
   <div class="bar">
-    <button class="cbtn" id="concede"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 14.5V1.5M4 2.5h8.5l-2.2 3.2 2.2 3.2H4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/></svg>Concéder</button>
+    <button class="cbtn" id="concede" aria-label="Concéder la manche">/ff</button>
     <div class="clockw"><svg class="ornh" viewBox="0 0 60 26" aria-hidden="true"><defs><linearGradient id="gl" gradientUnits="userSpaceOnUse" x1="2" x2="46" y1="0" y2="0"><stop offset="0" stop-color="#d4af5a" stop-opacity="0"/><stop offset="1" stop-color="#d4af5a"/></linearGradient></defs><path d="M2 13H46" stroke="url(#gl)" stroke-width="1"/><path d="M8 16H40" stroke="url(#gl)" stroke-width=".5" stroke-opacity=".6"/><circle cx="40" cy="13" r="1.1" fill="#d4af5a"/><path d="M48 9l4 4-4 4" fill="none" stroke="#d4af5a" stroke-width="1"/><path d="M57 9.5l3.5 3.5-3.5 3.5-3.5-3.5z" fill="#f0d58c"/></svg><span class="clk" id="clk">00:00</span><button class="dice" id="dice" aria-label="Choisir le premier joueur" hidden><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="2.5" y="2.5" width="15" height="15" rx="3.5" fill="none" stroke="currentColor" stroke-width="1.5"/><circle cx="6.5" cy="6.5" r="1.4" fill="currentColor"/><circle cx="10" cy="10" r="1.4" fill="currentColor"/><circle cx="13.5" cy="13.5" r="1.4" fill="currentColor"/></svg></button><svg class="ornh flipx" viewBox="0 0 60 26" aria-hidden="true"><defs><linearGradient id="gr" gradientUnits="userSpaceOnUse" x1="2" x2="46" y1="0" y2="0"><stop offset="0" stop-color="#d4af5a" stop-opacity="0"/><stop offset="1" stop-color="#d4af5a"/></linearGradient></defs><path d="M2 13H46" stroke="url(#gr)" stroke-width="1"/><path d="M8 16H40" stroke="url(#gr)" stroke-width=".5" stroke-opacity=".6"/><circle cx="40" cy="13" r="1.1" fill="#d4af5a"/><path d="M48 9l4 4-4 4" fill="none" stroke="#d4af5a" stroke-width="1"/><path d="M57 9.5l3.5 3.5-3.5 3.5-3.5-3.5z" fill="#f0d58c"/></svg></div>
     <div class="info" id="info" role="status" aria-live="polite"></div>
     <button id="menu">Menu</button>
@@ -380,7 +380,7 @@ h2.ch{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 <script>
 {
 const DD_ON = true;
-const APP_V = '20261204024357';
+const APP_V = '20261204024546';
 const $ = id => document.getElementById(id);
 const K_P = 'riftbound-prefs', K_M = 'riftbound-match', K_DB = 'riftbound-db', CK = 'riftbound-dd-v2';
 const DD = 'https://ddragon.leagueoflegends.com';
