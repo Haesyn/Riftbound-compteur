@@ -176,8 +176,8 @@ h2.ch{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 .toast{position:fixed;left:50%;top:50%;z-index:6;padding:14px 22px;border-radius:14px;background:rgba(10,10,11,.92);border:1px solid var(--gold);font:800 22px Cinzel,serif;color:var(--gold2);white-space:nowrap;pointer-events:none;transform:translate(-50%,-50%);animation:pop 1.8s ease forwards}
 .toast.flip{transform:translate(-50%,-50%) rotate(180deg)}
 @keyframes pop{0%{opacity:0}12%{opacity:1}80%{opacity:1}100%{opacity:0}}
-.pl.pick{box-shadow:inset 0 0 0 3px var(--gold)}
-.pl.roll{box-shadow:inset 0 0 0 3px var(--gold2),inset 0 0 40px rgba(212,175,90,.25)}
+.ring{position:absolute!important;inset:0;z-index:5!important;pointer-events:none;border:3px solid var(--gold2);box-shadow:inset 0 0 50px rgba(212,175,90,.35);opacity:0;transition:opacity .08s}
+.pl.roll .ring,.pl.pick .ring{opacity:1}
 .clk{font:700 16px/1 Inter,sans-serif;font-variant-numeric:tabular-nums;color:var(--gold2);letter-spacing:.02em}
 .cbtn{display:flex;align-items:center;gap:8px;padding:0 18px;color:var(--gold2);border-color:var(--hair)}
 .cbtn svg{width:16px;height:16px}
@@ -278,6 +278,7 @@ h2.ch{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 
 <div class="app" id="app" hidden>
   <section class="pl" data-p="1" data-c="1" id="pl1" aria-label="Joueur du haut : touche à droite pour +1, à gauche pour −1">
+    <i class="ring" aria-hidden="true"></i>
     <div class="art" id="a1" aria-hidden="true"><i class="dia"><b id="i1"></b></i><span class="lname" id="l1"></span></div>
     <div class="top"><span class="nm" id="d1"></span><span class="chip" id="w1"></span><div class="xp"><button data-xp="1" data-d="-1" aria-label="Retirer 1 XP">−</button><span><small>XP</small><b id="x1">0</b></span><button data-xp="1" data-d="1" aria-label="Ajouter 1 XP">+</button></div></div>
     <div class="mid"><div class="turn" id="tb1" hidden><span class="tclock" id="tc1">0:00</span><button class="tbtn" id="tbtn1" data-tb="1">Mon tour</button></div><div class="side"><i class="frm" id="f1" aria-hidden="true"></i><div class="sc" id="s1">0</div><div class="pips" id="pp1"></div></div></div>
@@ -291,6 +292,7 @@ h2.ch{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
     <button id="menu">Menu</button>
   </div>
   <section class="pl" data-p="0" data-c="0" id="pl0" aria-label="Joueur du bas : touche à droite pour +1, à gauche pour −1">
+    <i class="ring" aria-hidden="true"></i>
     <div class="art" id="a0" aria-hidden="true"><i class="dia"><b id="i0"></b></i><span class="lname" id="l0"></span></div>
     <div class="top"><span class="nm" id="d0"></span><span class="chip" id="w0"></span><div class="xp"><button data-xp="0" data-d="-1" aria-label="Retirer 1 XP">−</button><span><small>XP</small><b id="x0">0</b></span><button data-xp="0" data-d="1" aria-label="Ajouter 1 XP">+</button></div></div>
     <div class="mid"><div class="turn" id="tb0" hidden><span class="tclock" id="tc0">0:00</span><button class="tbtn" id="tbtn0" data-tb="0">Mon tour</button></div><div class="side"><i class="frm" id="f0" aria-hidden="true"></i><div class="sc" id="s0">0</div><div class="pips" id="pp0"></div></div></div>
@@ -368,7 +370,7 @@ h2.ch{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 <script>
 {
 const DD_ON = true;
-const APP_V = '20261204023526';
+const APP_V = '20261204023700';
 const $ = id => document.getElementById(id);
 const K_P = 'riftbound-prefs', K_M = 'riftbound-match', K_DB = 'riftbound-db', CK = 'riftbound-dd-v2';
 const DD = 'https://ddragon.leagueoflegends.com';
@@ -723,7 +725,6 @@ $('dice').addEventListener('click', () => {
   if (!S || rolling) return;
   rolling = true; $('dice').disabled = true;
   const p = Math.random() < .5 ? 0 : 1, n = 13 + p;
-  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const mark = q => [0, 1].forEach(k => $('pl' + k).classList.toggle('roll', k === q));
   const finish = () => {
     [0, 1].forEach(k => $('pl' + k).classList.remove('roll'));
@@ -735,7 +736,6 @@ $('dice').addEventListener('click', () => {
     document.body.appendChild(t); setTimeout(() => t.remove(), 1900);
     const pl = $('pl' + p); pl.classList.add('pick'); setTimeout(() => pl.classList.remove('pick'), 1900);
   };
-  if (reduce) return finish();
   let i = 0, d = 55;
   const step = () => { mark(i % 2); if (++i >= n) return setTimeout(finish, d + 120); d *= 1.19; setTimeout(step, d) };
   step();
