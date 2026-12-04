@@ -52,6 +52,15 @@ input[type=text],select{min-height:44px;border-radius:10px;border:1px solid var(
 .track{height:8px;border-radius:99px;background:var(--card2);overflow:hidden}
 .track i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--gold),var(--gold2))}
 .card h3{margin:4px 0 0;font:700 17px Cinzel,serif;color:var(--gold2)}
+.by{font:500 12px Inter,sans-serif;color:var(--mut);margin-left:6px}
+.sbar.click{cursor:pointer;padding:8px 10px;margin:-4px -10px;border-radius:10px}
+.sbar.click:hover,.sbar.click:focus-visible{background:var(--card2);outline:none}
+.sbar.click .lab::after{content:"›";color:var(--gold);margin-left:8px}
+.plist{display:grid;gap:8px}
+.prow{display:flex;align-items:center;gap:10px;padding:8px 8px 8px 14px;border-radius:12px;background:var(--card2)}
+.pname{flex:1;font:700 17px Cinzel,serif;color:var(--gold2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pcount{font-size:13px;color:var(--mut);white-space:nowrap}
+.prow button{min-height:36px;font-size:13px;padding:0 10px}
 .hero{position:relative;overflow:hidden;margin:0 -16px;padding:max(40px,env(safe-area-inset-top)) 20px 30px;background:radial-gradient(90% 120% at 85% 0%,rgba(212,175,90,.16),transparent 60%),var(--grain),var(--bg);border-bottom:1px solid var(--hair)}
 .hero::after{content:'';position:absolute;right:-30px;top:50%;width:150px;height:150px;border:1px solid var(--hair);transform:translateY(-50%) rotate(45deg);outline:1px solid rgba(212,175,90,.18);outline-offset:14px}
 .hero h1{position:relative;z-index:1;margin:0;font:800 clamp(32px,9vw,48px)/1.05 Cinzel,serif;color:var(--ink)}
@@ -220,11 +229,16 @@ input[type=text],select{min-height:44px;border-radius:10px;border:1px solid var(
       <button data-fmt="3">BO3<small>2 manches gagnantes</small></button>
     </div>
     <div class="two">
-      <label>Joueur du bas<input type="text" id="hn0" maxlength="20"></label>
-      <label>Joueur du haut<input type="text" id="hn1" maxlength="20"></label>
+      <label>Joueur du bas<select id="hp0"></select></label>
+      <label>Joueur du haut<select id="hp1"></select></label>
     </div>
     <label>Enregistrer dans<select id="hf"></select></label>
     <button class="main big" id="start">Lancer la partie</button>
+  </section>
+  <section class="card">
+    <h2>Profils</h2>
+    <div class="plist" id="plist"></div>
+    <form class="row" id="pf"><input type="text" id="pfn" maxlength="20" placeholder="Surnom du joueur" aria-label="Surnom du nouveau profil"><button style="flex:0 0 auto">Ajouter</button></form>
   </section>
   </div>
   <div class="pane" id="t-rec" hidden><section class="card" id="rec"></section></div>
@@ -330,7 +344,7 @@ input[type=text],select{min-height:44px;border-radius:10px;border:1px solid var(
 <script>
 {
 const DD_ON = true;
-const APP_V = '20261204020510';
+const APP_V = '20261204021050';
 const $ = id => document.getElementById(id);
 const K_P = 'riftbound-prefs', K_M = 'riftbound-match', K_DB = 'riftbound-db', CK = 'riftbound-dd-v2';
 const DD = 'https://ddragon.leagueoflegends.com';
@@ -340,10 +354,15 @@ const load = (k, d) => { try { const v = JSON.parse(localStorage.getItem(k)); re
 const store = (k, v) => { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, JSON.stringify(v)) } catch (e) {} };
 const esc = t => String(t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
-let P = Object.assign({ names: ['Joueur 1', 'Joueur 2'], img: [null, null], art: [null, null], champ: ['', ''], face: true, fmt: 1, folder: 'Perso' }, load(K_P, {}));
+let P = Object.assign({ pids: ['', ''], names: ['Joueur 1', 'Joueur 2'], img: [null, null], art: [null, null], champ: ['', ''], face: true, fmt: 1, folder: 'Perso' }, load(K_P, {}));
 if (P.names[0] === 'Bleu' && P.names[1] === 'Rouge') P.names = ['Joueur 1', 'Joueur 2'];
 if (!P.art) P.art = [null, null];
-let DB = Object.assign({ folders: DEF_F.slice(), matches: [] }, load(K_DB, {}));
+let DB = Object.assign({ folders: DEF_F.slice(), matches: [], profiles: [] }, load(K_DB, {}));
+if (!DB.profiles) DB.profiles = [];
+if (!P.pids) P.pids = ['', ''];
+const profName = id => { const x = id && DB.profiles.find(q => q.id === id); return x ? x.n : '' };
+const pkey = (m, p) => { const id = m.pids && m.pids[p]; if (id && profName(id)) return id; const n = String(m.names[p] || '').trim().toLowerCase(); const x = DB.profiles.find(q => q.n.toLowerCase() === n); return x ? x.id : 'n:' + n };
+const pname = (m, p) => profName(pkey(m, p)) || m.names[p];
 let S = load(K_M, null), hist = [], openF = null, bumped = -1;
 if (S && !S.log) S.log = [[], []];
 const ICON = {"c": "<svg viewBox=\"0 0 16 16\" aria-hidden=\"true\"><path d=\"M4 14.5V1.5M4 2.5h8.5l-2.2 3.2 2.2 3.2H4\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/></svg>", "h": "<svg viewBox=\"0 0 16 16\" aria-hidden=\"true\"><path d=\"M8 1.5l5.5 2.2v4.1c0 3.3-2.5 5.6-5.5 6.7-3-1.1-5.5-3.4-5.5-6.7V3.7z\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linejoin=\"round\"/></svg>", "a": "<svg viewBox=\"0 0 16 16\" aria-hidden=\"true\"><path d=\"M8 1l1.8 5.2L15 8l-5.2 1.8L8 15l-1.8-5.2L1 8l5.2-1.8z\" fill=\"currentColor\"/></svg>"}, TNAME = { c: 'conquer', h: 'hold', a: 'capacité', p: 'point' };
@@ -373,7 +392,7 @@ function showView(v) {
   if (v === 'home') renderHome(); else render();
   window.scrollTo(0, 0);
 }
-let tab = 'home', statF = '', statP = '';
+let tab = 'home', statF = '', statP = '', statC = '';
 function genDemo() {
   const R = n => Math.floor(Math.random() * n), pick = a => a[R(a.length)];
   const people = ['Kylian', 'Max', 'Léa', 'Hugo', 'Inès', 'Tom'];
@@ -401,56 +420,71 @@ function genDemo() {
 function setTab(t) { tab = t; renderHome(); window.scrollTo(0, 0) }
 document.querySelectorAll('[data-tab]').forEach(b => b.addEventListener('click', () => setTab(b.dataset.tab)));
 function renderStats() {
-  const low = s => String(s || '').trim().toLowerCase();
   const inF = DB.matches.filter(m => !statF || under(m.folder, statF));
-  const people = {}; inF.forEach(m => m.names.forEach(n => { if (n && !people[low(n)]) people[low(n)] = n }));
-  if (statP && !people[low(statP)]) statP = '';
-  const me = low(statP);
-  const side = m => me ? m.names.findIndex(n => low(n) === me) : -1;
-  const ms = me ? inF.filter(m => side(m) >= 0) : inF;
+  const people = {}; inF.forEach(m => [0, 1].forEach(p => { const k = pkey(m, p); if (!people[k]) people[k] = pname(m, p) }));
+  DB.profiles.forEach(x => { if (!people[x.id]) people[x.id] = x.n });
+  if (statP && !people[statP]) statP = '';
+  const me = statP;
+  const side = m => me ? [0, 1].find(p => pkey(m, p) === me) : undefined;
+  const ms = me ? inF.filter(m => side(m) !== undefined) : inF;
   const fo = folderOpts(statF, 'Tous les dossiers');
-  const po = '<option value="">Tous les joueurs</option>' + Object.values(people).sort((a, b) => a.localeCompare(b, 'fr')).map(n => '<option' + (low(n) === me ? ' selected' : '') + '>' + esc(n) + '</option>').join('');
-  let out = '<h2>' + (me ? 'Stats de ' + esc(people[me]) : 'Statistiques') + '</h2><div class="two"><select id="sp" aria-label="Joueur">' + po + '</select><select id="sf" aria-label="Dossier">' + fo + '</select></div>';
-  if (!ms.length) { $('stats').innerHTML = out + '<p class="empty">Termine une partie pour voir les statistiques ici.</p>'; return }
+  const po = '<option value="">Tous les joueurs</option>' + Object.entries(people).sort((a, b) => a[1].localeCompare(b[1], 'fr')).map(([k, n]) => '<option value="' + esc(k) + '"' + (k === me ? ' selected' : '') + '>' + esc(n) + '</option>').join('');
+  const filters = '<div class="two"><select id="sp" aria-label="Joueur">' + po + '</select><select id="sf" aria-label="Dossier">' + fo + '</select></div>';
   const tile = (v, l) => '<div class="tile"><b>' + v + '</b><span>' + l + '</span></div>';
   const pct = (v, n) => n ? Math.round(v / n * 100) : 0;
-  const durs = ms.filter(m => m.dur > 0).map(m => m.dur);
-  const avg = durs.length ? Math.round(durs.reduce((a, b) => a + b, 0) / durs.length / 60000) : null;
-  const avgTxt = avg === null ? '–' : avg < 1 ? '< 1 min' : avg + ' min';
-  const bar = (n, j, v, extra) => { const r = pct(v, j); return '<div class="sbar"><div class="lab">' + esc(n) + '<span>' + v + ' V – ' + (j - v) + ' D · ' + r + ' %' + (extra || '') + '</span></div><div class="track"><i style="width:' + r + '%"></i></div></div>' };
-  const agg = (keyOf, winOf) => { const t = {}; ms.forEach(m => [0, 1].forEach(p => { const k = keyOf(m, p); if (!k) return; const e = t[low(k)] || (t[low(k)] = { n: k, j: 0, v: 0 }); e.j++; if (winOf(m, p)) e.v++ })); return Object.values(t).sort((a, b) => b.j - a.j || b.v - a.v) };
-  const bars = list => '<div class="bars">' + list.slice(0, 12).map(e => bar(e.n, e.j, e.v)).join('') + '</div>';
+  const bar = (n, j, v, attr) => { const r = pct(v, j); return '<div class="sbar' + (attr ? ' click' : '') + '"' + (attr || '') + '><div class="lab">' + esc(n) + '<span>' + j + ' partie' + (j > 1 ? 's' : '') + ' · ' + r + ' %</span></div><div class="track"><i style="width:' + r + '%"></i></div></div>' };
+  const agg = (rows, keyOf, nameOf, winOf) => { const t = {}; rows.forEach(([m, p]) => { const k = keyOf(m, p); if (!k) return; const e = t[k] || (t[k] = { k, n: nameOf(m, p), j: 0, v: 0 }); e.j++; if (winOf(m, p)) e.v++ }); return Object.values(t).sort((a, b) => b.j - a.j || b.v - a.v || a.n.localeCompare(b.n, 'fr')) };
+  const bars = (list, click) => '<div class="bars">' + list.map(e => bar(e.n, e.j, e.v, click ? ' role="button" tabindex="0" data-champ="' + esc(e.k) + '"' : '')).join('') + '</div>';
   const ty = { c: 0, h: 0, a: 0, p: 0 };
-  const count = l => (l || []).forEach(t => { if (t in ty) ty[t]++ });
+  const origin = (title) => { const tot = ty.c + ty.h + ty.a + ty.p; return tot ? '<h3>' + title + '</h3><div class="bars">' + [['c', 'Conquer'], ['h', 'Hold'], ['a', 'Capacité'], ['p', 'Autre']].filter(([k]) => ty[k]).map(([k, n]) => { const r = pct(ty[k], tot); return '<div class="sbar"><div class="lab">' + n + '<span>' + ty[k] + ' · ' + r + ' %</span></div><div class="track"><i style="width:' + r + '%"></i></div></div>' }).join('') + '</div>' : '' };
+  const durTxt = list => { const d = list.filter(m => m.dur > 0).map(m => m.dur); if (!d.length) return '–'; const a = Math.round(d.reduce((x, y) => x + y, 0) / d.length / 60000); return a < 1 ? '< 1 min' : a + ' min' };
+  // rows = [match, side] pairs from the analysed point of view
+  const rows = me ? ms.map(m => [m, side(m)]) : ms.flatMap(m => [[m, 0], [m, 1]]);
+  if (statC) {
+    const cr = rows.filter(([m, p]) => m.champs && m.champs[p] === statC);
+    const cn = cname(statC);
+    let out = '<div class="row"><button data-cback style="flex:0 0 auto">← Toutes les stats</button></div><h2>' + esc(cn) + (me ? ' <small class="by">par ' + esc(people[me]) + '</small>' : '') + '</h2>' + filters;
+    if (!cr.length) { $('stats').innerHTML = out + '<p class="empty">Aucune partie avec ' + esc(cn) + ' pour ces filtres.</p>'; return }
+    const V = cr.filter(([m, p]) => m.winner === p).length;
+    let gw = 0, gl = 0, pts = 0, ab = 0, gn = 0;
+    cr.forEach(([m, p]) => m.games.forEach(g => { gn++; g.w === p ? gw++ : gl++; pts += g.s[p]; if (g.log) (g.log[p] || []).forEach(t => { if (t in ty) ty[t]++ }); if (g.c === p) ab++ }));
+    out += '<div class="tiles">' + tile(cr.length, 'partie' + (cr.length > 1 ? 's' : '')) + tile(pct(V, cr.length) + ' %', V + ' victoire' + (V > 1 ? 's' : '')) + tile(gw + '–' + gl, 'manches gagnées–perdues') + tile(gn ? (pts / gn).toFixed(1).replace('.', ',') : '–', 'points par manche') + tile(durTxt(cr.map(([m]) => m)), 'durée moyenne') + tile(ab, 'abandon' + (ab > 1 ? 's' : '')) + '</div>';
+    if (!me) out += '<h3>Joueurs</h3>' + bars(agg(cr, pkey, pname, (m, p) => m.winner === p));
+    const vs = agg(cr, (m, p) => m.champs && m.champs[1 - p] || '', (m, p) => cname(m.champs[1 - p]), (m, p) => m.winner === p);
+    if (vs.length) out += '<h3>Contre les légendes</h3>' + bars(vs);
+    out += '<h3>Contre les joueurs</h3>' + bars(agg(cr, (m, p) => pkey(m, 1 - p), (m, p) => pname(m, 1 - p), (m, p) => m.winner === p));
+    out += origin('Origine des points avec ' + cn);
+    $('stats').innerHTML = out; return;
+  }
+  let out = '<h2>' + (me ? 'Stats de ' + esc(people[me]) : 'Statistiques') + '</h2>' + filters;
+  if (!ms.length) { $('stats').innerHTML = out + '<p class="empty">Termine une partie pour voir les statistiques ici.</p>'; return }
   if (me) {
     const V = ms.filter(m => m.winner === side(m)).length;
     let gw = 0, gl = 0, pts = 0, ab = 0; const abAt = [];
-    ms.forEach(m => { const p = side(m); m.games.forEach(g => { g.w === p ? gw++ : gl++; pts += g.s[p]; if (g.log) count(g.log[p]); if (g.c === p) { ab++; abAt.push(g.s[p] + '–' + g.s[1 - p]) } }) });
-    out += '<div class="tiles">' + tile(ms.length, 'match' + (ms.length > 1 ? 's' : '')) + tile(pct(V, ms.length) + ' %', V + ' victoire' + (V > 1 ? 's' : '')) +
-      tile(gw + '–' + gl, 'manches gagnées–perdues') + tile(pts, 'points marqués') + tile(avgTxt, 'durée moyenne') + tile(ab, 'abandon' + (ab > 1 ? 's' : '')) + '</div>';
-    const mine = agg((m, p) => p === side(m) && m.champs && m.champs[p] ? cname(m.champs[p]) : '', (m, p) => m.winner === p);
-    out += '<h3>Ses légendes</h3>' + (mine.length ? bars(mine) : '<p class="empty">Aucune légende enregistrée.</p>');
-    out += '<h3>Contre les adversaires</h3>' + bars(agg((m, p) => p !== side(m) ? m.names[p] : '', (m, p) => m.winner !== p));
-    const vs = agg((m, p) => p !== side(m) && m.champs && m.champs[p] ? cname(m.champs[p]) : '', (m, p) => m.winner !== p);
-    if (vs.length) out += '<h3>Contre les légendes</h3>' + bars(vs);
-    if (ab) out += '<h3>Ses abandons</h3><p class="note">Au score de ' + abAt.slice(0, 10).map(esc).join(', ') + (abAt.length > 10 ? '…' : '') + '</p>';
+    ms.forEach(m => { const p = side(m); m.games.forEach(g => { g.w === p ? gw++ : gl++; pts += g.s[p]; if (g.log) (g.log[p] || []).forEach(t => { if (t in ty) ty[t]++ }); if (g.c === p) { ab++; abAt.push(g.s[p] + '–' + g.s[1 - p]) } }) });
+    out += '<div class="tiles">' + tile(ms.length, 'match' + (ms.length > 1 ? 's' : '')) + tile(pct(V, ms.length) + ' %', V + ' victoire' + (V > 1 ? 's' : '')) + tile(gw + '–' + gl, 'manches gagnées–perdues') + tile(pts, 'points marqués') + tile(durTxt(ms), 'durée moyenne') + tile(ab, 'abandon' + (ab > 1 ? 's' : '')) + '</div>';
   } else {
     const games = ms.reduce((n, m) => n + m.games.length, 0);
     const pts = ms.reduce((n, m) => n + m.games.reduce((k, g) => k + g.s[0] + g.s[1], 0), 0);
-    out += '<div class="tiles">' + tile(ms.length, 'match' + (ms.length > 1 ? 's' : '') + ' joué' + (ms.length > 1 ? 's' : '')) + tile(games, 'manche' + (games > 1 ? 's' : '')) + tile(pts, 'points marqués') + tile(avgTxt, 'durée moyenne') + '</div>';
-    out += '<h3>Joueurs</h3>' + bars(agg((m, p) => m.names[p], (m, p) => m.winner === p));
-    const ab = {}; ms.forEach(m => m.games.forEach(g => { if (g.c === undefined) return; const k = m.names[g.c], e = ab[low(k)] || (ab[low(k)] = { n: k, c: 0, at: [] }); e.c++; e.at.push(g.s[g.c] + '–' + g.s[1 - g.c]) }));
-    const abl = Object.values(ab).sort((a, b) => b.c - a.c);
-    if (abl.length) out += '<h3>Abandons</h3><div class="bars">' + abl.map(e => '<div class="sbar"><div class="lab">' + esc(e.n) + '<span>' + e.c + ' abandon' + (e.c > 1 ? 's' : '') + '</span></div><p class="note">Au score de ' + e.at.slice(0, 6).map(esc).join(', ') + (e.at.length > 6 ? '…' : '') + '</p></div>').join('') + '</div>';
-    const leg = agg((m, p) => m.champs && m.champs[p] ? cname(m.champs[p]) : '', (m, p) => m.winner === p);
-    out += '<h3>Légendes</h3>' + (leg.length ? bars(leg) : '<p class="empty">Les légendes seront comptées à partir des prochains matchs.</p>');
-    ms.forEach(m => m.games.forEach(g => (g.log || []).forEach(count)));
+    out += '<div class="tiles">' + tile(ms.length, 'match' + (ms.length > 1 ? 's' : '') + ' joué' + (ms.length > 1 ? 's' : '')) + tile(games, 'manche' + (games > 1 ? 's' : '')) + tile(pts, 'points marqués') + tile(durTxt(ms), 'durée moyenne') + '</div>';
+    ms.forEach(m => m.games.forEach(g => (g.log || []).forEach(l => l.forEach(t => { if (t in ty) ty[t]++ }))));
   }
-  const tot = ty.c + ty.h + ty.a + ty.p;
-  if (tot) out += '<h3>' + (me ? 'Origine de ses points' : 'Origine des points') + '</h3><div class="bars">' + [['c', 'Conquer'], ['h', 'Hold'], ['a', 'Capacité'], ['p', 'Autre']].filter(([k]) => ty[k]).map(([k, n]) => { const r = pct(ty[k], tot); return '<div class="sbar"><div class="lab">' + n + '<span>' + ty[k] + ' · ' + r + ' %</span></div><div class="track"><i style="width:' + r + '%"></i></div></div>' }).join('') + '</div>';
+  const champs = agg(rows, (m, p) => m.champs && m.champs[p] || '', (m, p) => cname(m.champs[p]), (m, p) => m.winner === p);
+  out += '<h3>' + (me ? 'Ses champions' : 'Champions') + ' <small class="by">par utilisation, touche pour le détail</small></h3>' + (champs.length ? bars(champs, true) : '<p class="empty">Les champions seront comptés à partir des prochains matchs.</p>');
+  if (me) out += '<h3>Contre les joueurs</h3>' + bars(agg(rows, (m, p) => pkey(m, 1 - p), (m, p) => pname(m, 1 - p), (m, p) => m.winner === p));
+  else out += '<h3>Joueurs</h3>' + bars(agg(rows, pkey, pname, (m, p) => m.winner === p));
+  const ab = {}; rows.forEach(([m, p]) => m.games.forEach(g => { if (g.c !== p) return; const k = pkey(m, p), e = ab[k] || (ab[k] = { n: pname(m, p), c: 0, at: [] }); e.c++; e.at.push(g.s[p] + '–' + g.s[1 - p]) }));
+  const abl = Object.values(ab).sort((a, b) => b.c - a.c);
+  if (abl.length) out += '<h3>Abandons</h3><div class="bars">' + abl.map(e => '<div class="sbar"><div class="lab">' + esc(e.n) + '<span>' + e.c + ' abandon' + (e.c > 1 ? 's' : '') + '</span></div><p class="note">Au score de ' + e.at.slice(0, 6).map(esc).join(', ') + (e.at.length > 6 ? '…' : '') + '</p></div>').join('') + '</div>';
+  out += origin(me ? 'Origine de ses points' : 'Origine des points');
   $('stats').innerHTML = out;
 }
 $('stats').addEventListener('change', e => { if (e.target.id === 'sf') statF = e.target.value; else if (e.target.id === 'sp') statP = e.target.value; else return; renderStats() });
+$('stats').addEventListener('click', e => {
+  const c = e.target.closest('[data-champ]'), b = e.target.closest('[data-cback]');
+  if (c) { statC = c.dataset.champ; renderStats(); window.scrollTo(0, 0) } else if (b) { statC = ''; renderStats() }
+});
+$('stats').addEventListener('keydown', e => { const c = e.target.closest('[data-champ]'); if (c && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); c.click() } });
 const SEP = '/';
 const under = (f, p) => f === p || String(f).startsWith(p + SEP);
 const leaf = f => String(f).split(SEP).pop();
@@ -468,7 +502,9 @@ function renderHome() {
   document.querySelectorAll('[data-tab]').forEach(b => b.toggleAttribute('aria-current', false) || (b.dataset.tab === tab && b.setAttribute('aria-current', 'page')));
   if (tab === 'stats') renderStats();
   document.querySelectorAll('[data-fmt]').forEach(b => b.setAttribute('aria-pressed', +b.dataset.fmt === P.fmt));
-  [0, 1].forEach(p => { if (document.activeElement !== $('hn' + p)) $('hn' + p).value = P.names[p] });
+  const popts = sel => DB.profiles.map(x => '<option value="' + esc(x.id) + '"' + (x.id === sel ? ' selected' : '') + '>' + esc(x.n) + '</option>').join('') + '<option value=""' + (sel ? '' : ' selected') + '>Invité</option>';
+  [0, 1].forEach(p => { if (P.pids[p] && !profName(P.pids[p])) P.pids[p] = ''; $('hp' + p).innerHTML = popts(P.pids[p]) });
+  $('plist').innerHTML = DB.profiles.length ? DB.profiles.map(x => { const n = DB.matches.filter(m => [0, 1].some(p => pkey(m, p) === x.id)).length; return '<div class="prow"><span class="pname">' + esc(x.n) + '</span><span class="pcount">' + n + ' partie' + (n > 1 ? 's' : '') + '</span><button data-delp="' + esc(x.id) + '">Supprimer</button></div>' }).join('') : '<p class="empty">Crée un profil par joueur pour suivre ses stats d\'une partie à l\'autre.</p>';
   if (!DB.folders.includes(P.folder)) P.folder = DB.folders[0];
   $('hf').innerHTML = folderOpts(P.folder);
   $('resume').hidden = !S;
@@ -518,10 +554,21 @@ $('rec').addEventListener('submit', e => {
   P.folder = found || path; saveP(); renderHome();
 });
 document.querySelectorAll('[data-fmt]').forEach(b => b.addEventListener('click', () => { P.fmt = +b.dataset.fmt; saveP(); renderHome() }));
-[0, 1].forEach(p => $('hn' + p).addEventListener('input', e => { P.names[p] = e.target.value.trim(); saveP() }));
+[0, 1].forEach(p => $('hp' + p).addEventListener('change', e => { P.pids[p] = e.target.value; P.names[p] = profName(P.pids[p]) || 'Joueur ' + (p + 1); saveP() }));
+$('pf').addEventListener('submit', e => {
+  e.preventDefault();
+  const n = $('pfn').value.trim(); if (!n) return;
+  let x = DB.profiles.find(q => q.n.toLowerCase() === n.toLowerCase());
+  if (!x) { x = { id: 'p' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), n }; DB.profiles.push(x); saveDB() }
+  const free = [0, 1].find(p => !P.pids[p]);
+  if (free !== undefined && !P.pids.includes(x.id)) { P.pids[free] = x.id; P.names[free] = x.n; saveP() }
+  $('pfn').value = ''; renderHome();
+});
+$('plist').addEventListener('click', e => { const t = e.target.closest('[data-delp]'); if (!t) return; arm(t, () => { const id = t.dataset.delp; DB.profiles = DB.profiles.filter(q => q.id !== id); P.pids = P.pids.map(q => q === id ? '' : q); saveDB(); saveP(); renderHome() }) });
 $('hf').addEventListener('change', e => { P.folder = e.target.value; saveP() });
 $('start').addEventListener('click', () => {
   const go = () => {
+    [0, 1].forEach(p => { P.names[p] = profName(P.pids[p]) || 'Joueur ' + (p + 1) }); saveP();
     S = { fmt: P.fmt, folder: P.folder, vs: 8, score: [0, 0], xp: [0, 0], wins: [0, 0], log: [[], []], games: [], start: Date.now(), msg: 'Bonne partie !', warn: false };
     hist = []; saveS(); showView('game'); openPick([0, 1]);
   };
@@ -617,7 +664,7 @@ function endGame(w, c) {
   const g = { s: S.score.slice(), w, log: S.log }; if (c !== undefined) g.c = c;
   S.games.push(g); S.wins[w]++;
   if (S.wins[w] >= need()) {
-    DB.matches.unshift({ id: String(Date.now()), date: Date.now(), dur: Date.now() - (S.start || Date.now()), folder: S.folder, fmt: S.fmt, names: [nm(0), nm(1)], champs: P.champ.slice(), games: S.games, wins: S.wins, winner: w });
+    DB.matches.unshift({ id: String(Date.now()), date: Date.now(), dur: Date.now() - (S.start || Date.now()), folder: S.folder, fmt: S.fmt, names: [nm(0), nm(1)], pids: P.pids.slice(), champs: P.champ.slice(), games: S.games, wins: S.wins, winner: w });
     if (!DB.folders.includes(S.folder)) DB.folders.push(S.folder);
     saveDB(); openF = S.folder; tab = 'rec'; S = null; hist = []; saveS();
     $('win').classList.remove('show'); showView('home');
@@ -643,7 +690,7 @@ $('toHome').addEventListener('click', () => showView('home'));
 $('swap').addEventListener('click', () => {
   const r = a => a.reverse();
   const flip = o => { [o.score, o.xp, o.wins, o.log || []].forEach(r); (o.games || []).forEach(g => { g.s.reverse(); if (g.log) g.log.reverse(); g.w = 1 - g.w }) };
-  [P.names, P.img, P.champ, P.art].forEach(r); P.sw = !P.sw;
+  [P.names, P.img, P.champ, P.art, P.pids].forEach(r); P.sw = !P.sw;
   flip(S); hist = hist.map(j => { const o = JSON.parse(j); flip(o); return JSON.stringify(o) });
   shown[0] = shown[1] = undefined; saveP(); say('Joueurs inversés.'); saveS(); render(); $('sheet').classList.remove('show');
 });
