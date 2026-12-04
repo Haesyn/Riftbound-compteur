@@ -287,7 +287,7 @@ h2.ch{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
   </section>
   <div class="bar">
     <button class="cbtn" id="concede"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 14.5V1.5M4 2.5h8.5l-2.2 3.2 2.2 3.2H4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/></svg>Concéder</button>
-    <div class="clockw"><svg class="ornh" viewBox="0 0 60 26" aria-hidden="true"><defs><linearGradient id="gl" gradientUnits="userSpaceOnUse" x1="2" x2="46" y1="0" y2="0"><stop offset="0" stop-color="#d4af5a" stop-opacity="0"/><stop offset="1" stop-color="#d4af5a"/></linearGradient></defs><path d="M2 13H46" stroke="url(#gl)" stroke-width="1"/><path d="M8 16H40" stroke="url(#gl)" stroke-width=".5" stroke-opacity=".6"/><circle cx="40" cy="13" r="1.1" fill="#d4af5a"/><path d="M48 9l4 4-4 4" fill="none" stroke="#d4af5a" stroke-width="1"/><path d="M57 9.5l3.5 3.5-3.5 3.5-3.5-3.5z" fill="#f0d58c"/></svg><span class="clk" id="clk">00:00</span><button class="dice" id="dice" aria-label="Tirer au sort le premier joueur" hidden><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="2.5" y="2.5" width="15" height="15" rx="3.5" fill="none" stroke="currentColor" stroke-width="1.5"/><circle cx="6.5" cy="6.5" r="1.4" fill="currentColor"/><circle cx="10" cy="10" r="1.4" fill="currentColor"/><circle cx="13.5" cy="13.5" r="1.4" fill="currentColor"/></svg></button><svg class="ornh flipx" viewBox="0 0 60 26" aria-hidden="true"><defs><linearGradient id="gr" gradientUnits="userSpaceOnUse" x1="2" x2="46" y1="0" y2="0"><stop offset="0" stop-color="#d4af5a" stop-opacity="0"/><stop offset="1" stop-color="#d4af5a"/></linearGradient></defs><path d="M2 13H46" stroke="url(#gr)" stroke-width="1"/><path d="M8 16H40" stroke="url(#gr)" stroke-width=".5" stroke-opacity=".6"/><circle cx="40" cy="13" r="1.1" fill="#d4af5a"/><path d="M48 9l4 4-4 4" fill="none" stroke="#d4af5a" stroke-width="1"/><path d="M57 9.5l3.5 3.5-3.5 3.5-3.5-3.5z" fill="#f0d58c"/></svg></div>
+    <div class="clockw"><svg class="ornh" viewBox="0 0 60 26" aria-hidden="true"><defs><linearGradient id="gl" gradientUnits="userSpaceOnUse" x1="2" x2="46" y1="0" y2="0"><stop offset="0" stop-color="#d4af5a" stop-opacity="0"/><stop offset="1" stop-color="#d4af5a"/></linearGradient></defs><path d="M2 13H46" stroke="url(#gl)" stroke-width="1"/><path d="M8 16H40" stroke="url(#gl)" stroke-width=".5" stroke-opacity=".6"/><circle cx="40" cy="13" r="1.1" fill="#d4af5a"/><path d="M48 9l4 4-4 4" fill="none" stroke="#d4af5a" stroke-width="1"/><path d="M57 9.5l3.5 3.5-3.5 3.5-3.5-3.5z" fill="#f0d58c"/></svg><span class="clk" id="clk">00:00</span><button class="dice" id="dice" aria-label="Choisir le premier joueur" hidden><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="2.5" y="2.5" width="15" height="15" rx="3.5" fill="none" stroke="currentColor" stroke-width="1.5"/><circle cx="6.5" cy="6.5" r="1.4" fill="currentColor"/><circle cx="10" cy="10" r="1.4" fill="currentColor"/><circle cx="13.5" cy="13.5" r="1.4" fill="currentColor"/></svg></button><svg class="ornh flipx" viewBox="0 0 60 26" aria-hidden="true"><defs><linearGradient id="gr" gradientUnits="userSpaceOnUse" x1="2" x2="46" y1="0" y2="0"><stop offset="0" stop-color="#d4af5a" stop-opacity="0"/><stop offset="1" stop-color="#d4af5a"/></linearGradient></defs><path d="M2 13H46" stroke="url(#gr)" stroke-width="1"/><path d="M8 16H40" stroke="url(#gr)" stroke-width=".5" stroke-opacity=".6"/><circle cx="40" cy="13" r="1.1" fill="#d4af5a"/><path d="M48 9l4 4-4 4" fill="none" stroke="#d4af5a" stroke-width="1"/><path d="M57 9.5l3.5 3.5-3.5 3.5-3.5-3.5z" fill="#f0d58c"/></svg></div>
     <div class="info" id="info" role="status" aria-live="polite"></div>
     <button id="menu">Menu</button>
   </div>
@@ -349,6 +349,16 @@ h2.ch{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
   </div>
 </div>
 
+<div class="ov" id="fpdlg" role="dialog" aria-modal="true" aria-labelledby="fpt">
+  <div class="box">
+    <h2 id="fpt">Qui commence ?</h2>
+    <button class="main big" id="fprand">Tirage au sort</button>
+    <p>Ou choisis directement, par exemple après un lancer de dé :</p>
+    <div class="row"><button id="fp0"></button><button id="fp1"></button></div>
+    <button id="fpno">Annuler</button>
+  </div>
+</div>
+
 <div class="ov" id="cdlg" role="dialog" aria-modal="true" aria-labelledby="cdt">
   <div class="box">
     <h2 id="cdt">Qui concède ?</h2>
@@ -370,7 +380,7 @@ h2.ch{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 <script>
 {
 const DD_ON = true;
-const APP_V = '20261204024132';
+const APP_V = '20261204024357';
 const $ = id => document.getElementById(id);
 const K_P = 'riftbound-prefs', K_M = 'riftbound-match', K_DB = 'riftbound-db', CK = 'riftbound-dd-v2';
 const DD = 'https://ddragon.leagueoflegends.com';
@@ -727,17 +737,24 @@ function announce(p, txt) {
   const pl = $('pl' + p); pl.classList.add('pick'); setTimeout(() => pl.classList.remove('pick'), 1900);
 }
 let rolling = false;
-$('dice').addEventListener('click', () => {
+function setFirst(p) {
+  startClock(); S.first = p;
+  if (P.turnT) { if (!S.tt) S.tt = [0, 0]; S.ta = p; S.ts = Date.now() }
+  say(nm(p) + ' commence.'); saveS(); render();
+  announce(p, nm(p) + ' commence !');
+}
+$('dice').addEventListener('click', () => { if (!S || rolling) return; [0, 1].forEach(p => $('fp' + p).textContent = nm(p)); $('fpdlg').classList.add('show') });
+$('fpno').addEventListener('click', () => $('fpdlg').classList.remove('show'));
+[0, 1].forEach(p => $('fp' + p).addEventListener('click', () => { $('fpdlg').classList.remove('show'); setFirst(p) }));
+$('fprand').addEventListener('click', () => {
+  $('fpdlg').classList.remove('show');
   if (!S || rolling) return;
   rolling = true; $('dice').disabled = true;
   const p = Math.random() < .5 ? 0 : 1, n = 11 + p;
   const mark = q => [0, 1].forEach(k => $('pl' + k).classList.toggle('roll', k === q));
   const finish = () => {
     [0, 1].forEach(k => $('pl' + k).classList.remove('roll'));
-    startClock(); S.first = p;
-    if (P.turnT) { if (!S.tt) S.tt = [0, 0]; S.ta = p; S.ts = Date.now() }
-    say(nm(p) + ' commence.'); saveS(); rolling = false; $('dice').disabled = false; render();
-    announce(p, nm(p) + ' commence !');
+    rolling = false; $('dice').disabled = false; setFirst(p);
   };
   let i = 0, d = 50;
   const step = () => { mark(i % 2); if (++i >= n) return setTimeout(finish, d + 120); d *= 1.17; setTimeout(step, d) };
