@@ -370,7 +370,7 @@ h2.ch{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 <script>
 {
 const DD_ON = true;
-const APP_V = '20261204024010';
+const APP_V = '20261204024132';
 const $ = id => document.getElementById(id);
 const K_P = 'riftbound-prefs', K_M = 'riftbound-match', K_DB = 'riftbound-db', CK = 'riftbound-dd-v2';
 const DD = 'https://ddragon.leagueoflegends.com';
@@ -720,6 +720,12 @@ setInterval(tick, 1000);
   else if (S.ta === p) { S.tt[p] += now - S.ts; S.ta = 1 - p; S.ts = now; say('Tour de ' + nm(1 - p) + '.') }
   saveS(); tick();
 }));
+function announce(p, txt) {
+  document.querySelectorAll('.toast').forEach(t => t.remove());
+  const t = document.createElement('div'); t.className = 'toast' + (p === 1 && P.face ? ' flip' : ''); t.textContent = txt; t.style.top = p === 1 ? '25%' : '75%';
+  document.body.appendChild(t); setTimeout(() => t.remove(), 1900);
+  const pl = $('pl' + p); pl.classList.add('pick'); setTimeout(() => pl.classList.remove('pick'), 1900);
+}
 let rolling = false;
 $('dice').addEventListener('click', () => {
   if (!S || rolling) return;
@@ -731,10 +737,7 @@ $('dice').addEventListener('click', () => {
     startClock(); S.first = p;
     if (P.turnT) { if (!S.tt) S.tt = [0, 0]; S.ta = p; S.ts = Date.now() }
     say(nm(p) + ' commence.'); saveS(); rolling = false; $('dice').disabled = false; render();
-    document.querySelectorAll('.toast').forEach(t => t.remove());
-    const t = document.createElement('div'); t.className = 'toast' + (p === 1 && P.face ? ' flip' : ''); t.textContent = nm(p) + ' commence !'; t.style.top = p === 1 ? '25%' : '75%';
-    document.body.appendChild(t); setTimeout(() => t.remove(), 1900);
-    const pl = $('pl' + p); pl.classList.add('pick'); setTimeout(() => pl.classList.remove('pick'), 1900);
+    announce(p, nm(p) + ' commence !');
   };
   let i = 0, d = 50;
   const step = () => { mark(i % 2); if (++i >= n) return setTimeout(finish, d + 120); d *= 1.17; setTimeout(step, d) };
@@ -751,7 +754,10 @@ function endGame(w, c) {
     saveDB(); openF = S.folder; tab = 'rec'; S = null; hist = []; saveS();
     $('win').classList.remove('show'); showView('home');
   } else {
-    S.score = [0, 0]; S.xp = [0, 0]; S.log = [[], []]; S.vs = 8; S.first = null; hist = [];
+    S.score = [0, 0]; S.xp = [0, 0]; S.log = [[], []]; S.vs = 8; hist = [];
+    const lo = 1 - w; S.first = lo;
+    if (P.turnT) { if (!S.tt) S.tt = [0, 0]; S.ta = lo; S.ts = Date.now() }
+    setTimeout(() => announce(lo, nm(lo) + ' commence !'), 60);
     say(c !== undefined ? nm(c) + ' concède la manche ' + S.games.length + '. Manche ' + (S.games.length + 1) + ' : c\'est parti !' : 'Manche ' + (S.games.length + 1) + ' : c\'est parti !'); saveS(); render();
   }
 }
