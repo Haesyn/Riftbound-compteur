@@ -53,6 +53,13 @@ input[type=text],select{min-height:44px;border-radius:10px;border:1px solid var(
 .track i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--gold),var(--gold2))}
 .card h3{margin:4px 0 0;font:700 17px Cinzel,serif;color:var(--gold2)}
 .by{font:500 12px Inter,sans-serif;color:var(--mut);margin-left:6px}
+.ln{display:flex;align-items:center;gap:10px;min-width:0}
+.ci{position:relative;flex:none;display:grid;place-items:center;width:30px;height:30px;border-radius:50%;overflow:hidden;border:1px solid var(--hair);background:var(--card2);font-style:normal}
+.ci em{font:700 13px Cinzel,serif;font-style:normal;color:var(--gold2)}
+.ci img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.ci.cbig{width:44px;height:44px;max-height:44px;aspect-ratio:1;align-self:center}
+.sbar .lab>span{margin-left:auto}.ci.cbig em{font-size:18px}
+h2.ch{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 .sbar.click{cursor:pointer;padding:8px 10px;margin:-4px -10px;border-radius:10px}
 .sbar.click:hover,.sbar.click:focus-visible{background:var(--card2);outline:none}
 .sbar.click .lab::after{content:"›";color:var(--gold);margin-left:8px}
@@ -114,6 +121,12 @@ input[type=text],select{min-height:44px;border-radius:10px;border:1px solid var(
 .dia{width:min(26cqi,34cqh);aspect-ratio:1;border:1px solid var(--hair);transform:rotate(45deg);display:grid;place-items:center;outline:1px solid rgba(212,175,90,.2);outline-offset:12px}
 .dia b{transform:rotate(-45deg);font:800 min(14cqi,20cqh)/1 Cinzel,serif;color:var(--acc);opacity:.85}
 .mid{display:grid;grid-template-columns:48% 52%;align-items:center}
+.turn{grid-column:1;grid-row:1;justify-self:center;display:grid;justify-items:center;gap:6px;padding-left:28px}
+.tclock{font:700 clamp(18px,6cqi,26px)/1 Inter,sans-serif;font-variant-numeric:tabular-nums;color:var(--mut);text-shadow:0 1px 8px rgba(0,0,0,.9)}
+.turn.on .tclock{color:var(--gold2)}
+.tbtn{min-height:44px;padding:0 14px;font-size:14px;font-weight:700;color:var(--gold2);border:1.5px solid var(--gold);background:rgba(10,10,11,.7);border-radius:12px}
+.tbtn.wait{visibility:hidden}
+.tt .art .dia,.tt .art .lname{display:none}
 .side{position:relative;grid-column:2;display:grid;grid-template-columns:auto auto;align-items:center;justify-content:center;gap:clamp(10px,4cqi,20px)}
 .acts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
 .acts button{position:relative;display:grid;justify-items:center;align-content:center;gap:3px;min-height:62px;padding:6px 4px;font-size:14px;font-weight:700;border-radius:14px;transition:transform .08s}
@@ -155,7 +168,10 @@ input[type=text],select{min-height:44px;border-radius:10px;border:1px solid var(
 .xp b{font:800 19px Cinzel,serif}
 .bar{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:8px;align-items:center;padding:6px 8px;background:var(--grain),var(--bg);border-block:1px solid var(--hair)}
 .info{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
-.orn{justify-self:center;width:min(100%,150px);height:26px;color:var(--gold)}
+.clockw{justify-self:center;display:flex;align-items:center;gap:6px;min-width:0}
+.ornh{width:clamp(28px,12vw,60px);height:26px;flex:none}
+.ornh.flipx{transform:scaleX(-1)}
+.clk{font:700 16px/1 Inter,sans-serif;font-variant-numeric:tabular-nums;color:var(--gold2);letter-spacing:.02em}
 .cbtn{display:flex;align-items:center;gap:8px;padding:0 18px;color:var(--gold2);border-color:var(--hair)}
 .cbtn svg{width:16px;height:16px}
 
@@ -257,20 +273,20 @@ input[type=text],select{min-height:44px;border-radius:10px;border:1px solid var(
   <section class="pl" data-p="1" data-c="1" id="pl1" aria-label="Joueur du haut : touche à droite pour +1, à gauche pour −1">
     <div class="art" id="a1" aria-hidden="true"><i class="dia"><b id="i1"></b></i><span class="lname" id="l1"></span></div>
     <div class="top"><span class="nm" id="d1"></span><span class="chip" id="w1"></span><div class="xp"><button data-xp="1" data-d="-1" aria-label="Retirer 1 XP">−</button><span><small>XP</small><b id="x1">0</b></span><button data-xp="1" data-d="1" aria-label="Ajouter 1 XP">+</button></div></div>
-    <div class="mid"><div class="side"><i class="frm" id="f1" aria-hidden="true"></i><div class="sc" id="s1">0</div><div class="pips" id="pp1"></div></div></div>
+    <div class="mid"><div class="turn" id="tb1" hidden><span class="tclock" id="tc1">0:00</span><button class="tbtn" id="tbtn1" data-tb="1">Mon tour</button></div><div class="side"><i class="frm" id="f1" aria-hidden="true"></i><div class="sc" id="s1">0</div><div class="pips" id="pp1"></div></div></div>
     <div class="hist" id="h1" aria-label="Historique des points"></div>
     <div class="acts"><button data-pt="1" data-t="c"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 14.5V1.5M4 2.5h8.5l-2.2 3.2 2.2 3.2H4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/></svg>Conquer</button><button data-pt="1" data-t="h"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.5l5.5 2.2v4.1c0 3.3-2.5 5.6-5.5 6.7-3-1.1-5.5-3.4-5.5-6.7V3.7z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>Hold</button><button data-pt="1" data-t="a"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1l1.8 5.2L15 8l-5.2 1.8L8 15l-1.8-5.2L1 8l5.2-1.8z" fill="currentColor"/></svg>Capacité</button></div>
   </section>
   <div class="bar">
     <button class="cbtn" id="concede"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 14.5V1.5M4 2.5h8.5l-2.2 3.2 2.2 3.2H4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/></svg>Concéder</button>
-    <svg class="orn" viewBox="0 0 150 26" aria-hidden="true"><defs><linearGradient id="ol" gradientUnits="userSpaceOnUse" x1="4" x2="56" y1="0" y2="0"><stop offset="0" stop-color="#d4af5a" stop-opacity="0"/><stop offset="1" stop-color="#d4af5a"/></linearGradient><linearGradient id="or" gradientUnits="userSpaceOnUse" x1="146" x2="94" y1="0" y2="0"><stop offset="0" stop-color="#d4af5a" stop-opacity="0"/><stop offset="1" stop-color="#d4af5a"/></linearGradient></defs><path d="M4 13H54" stroke="url(#ol)" stroke-width="1"/><path d="M96 13H146" stroke="url(#or)" stroke-width="1"/><path d="M4 16H44" stroke="url(#ol)" stroke-width=".5" stroke-opacity=".6"/><path d="M106 16H146" stroke="url(#or)" stroke-width=".5" stroke-opacity=".6"/><path d="M56 9l4 4-4 4M94 9l-4 4 4 4" fill="none" stroke="#d4af5a" stroke-width="1"/><path d="M75 2l11 11-11 11-11-11z" fill="#0a0a0b" stroke="#d4af5a" stroke-width="1"/><path d="M75 6.5l6.5 6.5-6.5 6.5-6.5-6.5z" fill="none" stroke="#f0d58c" stroke-width=".6" stroke-opacity=".7"/><path d="M75 10l3 3-3 3-3-3z" fill="#f0d58c"/><circle cx="48" cy="13" r="1.1" fill="#d4af5a"/><circle cx="102" cy="13" r="1.1" fill="#d4af5a"/></svg>
+    <div class="clockw"><svg class="ornh" viewBox="0 0 60 26" aria-hidden="true"><defs><linearGradient id="gl" gradientUnits="userSpaceOnUse" x1="2" x2="46" y1="0" y2="0"><stop offset="0" stop-color="#d4af5a" stop-opacity="0"/><stop offset="1" stop-color="#d4af5a"/></linearGradient></defs><path d="M2 13H46" stroke="url(#gl)" stroke-width="1"/><path d="M8 16H40" stroke="url(#gl)" stroke-width=".5" stroke-opacity=".6"/><circle cx="40" cy="13" r="1.1" fill="#d4af5a"/><path d="M48 9l4 4-4 4" fill="none" stroke="#d4af5a" stroke-width="1"/><path d="M57 9.5l3.5 3.5-3.5 3.5-3.5-3.5z" fill="#f0d58c"/></svg><span class="clk" id="clk">00:00</span><svg class="ornh flipx" viewBox="0 0 60 26" aria-hidden="true"><defs><linearGradient id="gr" gradientUnits="userSpaceOnUse" x1="2" x2="46" y1="0" y2="0"><stop offset="0" stop-color="#d4af5a" stop-opacity="0"/><stop offset="1" stop-color="#d4af5a"/></linearGradient></defs><path d="M2 13H46" stroke="url(#gr)" stroke-width="1"/><path d="M8 16H40" stroke="url(#gr)" stroke-width=".5" stroke-opacity=".6"/><circle cx="40" cy="13" r="1.1" fill="#d4af5a"/><path d="M48 9l4 4-4 4" fill="none" stroke="#d4af5a" stroke-width="1"/><path d="M57 9.5l3.5 3.5-3.5 3.5-3.5-3.5z" fill="#f0d58c"/></svg></div>
     <div class="info" id="info" role="status" aria-live="polite"></div>
     <button id="menu">Menu</button>
   </div>
   <section class="pl" data-p="0" data-c="0" id="pl0" aria-label="Joueur du bas : touche à droite pour +1, à gauche pour −1">
     <div class="art" id="a0" aria-hidden="true"><i class="dia"><b id="i0"></b></i><span class="lname" id="l0"></span></div>
     <div class="top"><span class="nm" id="d0"></span><span class="chip" id="w0"></span><div class="xp"><button data-xp="0" data-d="-1" aria-label="Retirer 1 XP">−</button><span><small>XP</small><b id="x0">0</b></span><button data-xp="0" data-d="1" aria-label="Ajouter 1 XP">+</button></div></div>
-    <div class="mid"><div class="side"><i class="frm" id="f0" aria-hidden="true"></i><div class="sc" id="s0">0</div><div class="pips" id="pp0"></div></div></div>
+    <div class="mid"><div class="turn" id="tb0" hidden><span class="tclock" id="tc0">0:00</span><button class="tbtn" id="tbtn0" data-tb="0">Mon tour</button></div><div class="side"><i class="frm" id="f0" aria-hidden="true"></i><div class="sc" id="s0">0</div><div class="pips" id="pp0"></div></div></div>
     <div class="hist" id="h0" aria-label="Historique des points"></div>
     <div class="acts"><button data-pt="0" data-t="c"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 14.5V1.5M4 2.5h8.5l-2.2 3.2 2.2 3.2H4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/></svg>Conquer</button><button data-pt="0" data-t="h"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.5l5.5 2.2v4.1c0 3.3-2.5 5.6-5.5 6.7-3-1.1-5.5-3.4-5.5-6.7V3.7z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>Hold</button><button data-pt="0" data-t="a"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1l1.8 5.2L15 8l-5.2 1.8L8 15l-1.8-5.2L1 8l5.2-1.8z" fill="currentColor"/></svg>Capacité</button></div>
   </section>
@@ -295,6 +311,7 @@ input[type=text],select{min-height:44px;border-radius:10px;border:1px solid var(
           <div class="row"><label class="lbl">Image perso<input class="vh" type="file" accept="image/*" data-im="1"></label><button id="rm1" data-rm="1">Retirer</button></div>
         </div>
         <label class="chk"><input type="checkbox" id="face"> Joueur du haut retourné</label>
+        <label class="chk"><input type="checkbox" id="tto"> Chrono par joueur, avec bouton Fin de tour</label>
         <div class="stp">Score de victoire <button id="vm" aria-label="Baisser le score de victoire">−</button><b id="vs">8</b><button id="vp" aria-label="Monter le score de victoire">+</button></div>
       </div>
     </details>
@@ -344,7 +361,7 @@ input[type=text],select{min-height:44px;border-radius:10px;border:1px solid var(
 <script>
 {
 const DD_ON = true;
-const APP_V = '20261204021050';
+const APP_V = '20261204022643';
 const $ = id => document.getElementById(id);
 const K_P = 'riftbound-prefs', K_M = 'riftbound-match', K_DB = 'riftbound-db', CK = 'riftbound-dd-v2';
 const DD = 'https://ddragon.leagueoflegends.com';
@@ -432,9 +449,10 @@ function renderStats() {
   const filters = '<div class="two"><select id="sp" aria-label="Joueur">' + po + '</select><select id="sf" aria-label="Dossier">' + fo + '</select></div>';
   const tile = (v, l) => '<div class="tile"><b>' + v + '</b><span>' + l + '</span></div>';
   const pct = (v, n) => n ? Math.round(v / n * 100) : 0;
-  const bar = (n, j, v, attr) => { const r = pct(v, j); return '<div class="sbar' + (attr ? ' click' : '') + '"' + (attr || '') + '><div class="lab">' + esc(n) + '<span>' + j + ' partie' + (j > 1 ? 's' : '') + ' · ' + r + ' %</span></div><div class="track"><i style="width:' + r + '%"></i></div></div>' };
+  const cic = id => '<i class="ci">' + (DD_ON && ddv ? '<img alt="" loading="lazy" src="' + esc(icon(id)) + '" onerror="this.remove()">' : '') + '<em>' + esc(cname(id).charAt(0)) + '</em></i>';
+  const bar = (n, j, v, attr, cid) => { const r = pct(v, j); return '<div class="sbar' + (attr ? ' click' : '') + '"' + (attr || '') + '><div class="lab"><div class="ln">' + (cid ? cic(cid) : '') + esc(n) + '</div><span>' + j + ' partie' + (j > 1 ? 's' : '') + ' · ' + r + ' %</span></div><div class="track"><i style="width:' + r + '%"></i></div></div>' };
   const agg = (rows, keyOf, nameOf, winOf) => { const t = {}; rows.forEach(([m, p]) => { const k = keyOf(m, p); if (!k) return; const e = t[k] || (t[k] = { k, n: nameOf(m, p), j: 0, v: 0 }); e.j++; if (winOf(m, p)) e.v++ }); return Object.values(t).sort((a, b) => b.j - a.j || b.v - a.v || a.n.localeCompare(b.n, 'fr')) };
-  const bars = (list, click) => '<div class="bars">' + list.map(e => bar(e.n, e.j, e.v, click ? ' role="button" tabindex="0" data-champ="' + esc(e.k) + '"' : '')).join('') + '</div>';
+  const bars = (list, click, champ) => '<div class="bars">' + list.map(e => bar(e.n, e.j, e.v, click ? ' role="button" tabindex="0" data-champ="' + esc(e.k) + '"' : '', champ ? e.k : '')).join('') + '</div>';
   const ty = { c: 0, h: 0, a: 0, p: 0 };
   const origin = (title) => { const tot = ty.c + ty.h + ty.a + ty.p; return tot ? '<h3>' + title + '</h3><div class="bars">' + [['c', 'Conquer'], ['h', 'Hold'], ['a', 'Capacité'], ['p', 'Autre']].filter(([k]) => ty[k]).map(([k, n]) => { const r = pct(ty[k], tot); return '<div class="sbar"><div class="lab">' + n + '<span>' + ty[k] + ' · ' + r + ' %</span></div><div class="track"><i style="width:' + r + '%"></i></div></div>' }).join('') + '</div>' : '' };
   const durTxt = list => { const d = list.filter(m => m.dur > 0).map(m => m.dur); if (!d.length) return '–'; const a = Math.round(d.reduce((x, y) => x + y, 0) / d.length / 60000); return a < 1 ? '< 1 min' : a + ' min' };
@@ -443,7 +461,7 @@ function renderStats() {
   if (statC) {
     const cr = rows.filter(([m, p]) => m.champs && m.champs[p] === statC);
     const cn = cname(statC);
-    let out = '<div class="row"><button data-cback style="flex:0 0 auto">← Toutes les stats</button></div><h2>' + esc(cn) + (me ? ' <small class="by">par ' + esc(people[me]) + '</small>' : '') + '</h2>' + filters;
+    let out = '<div class="row"><button data-cback style="flex:0 0 auto">← Toutes les stats</button></div><h2 class="ch">' + cic(statC).replace('class="ci"', 'class="ci cbig"') + esc(cn) + (me ? ' <small class="by">par ' + esc(people[me]) + '</small>' : '') + '</h2>' + filters;
     if (!cr.length) { $('stats').innerHTML = out + '<p class="empty">Aucune partie avec ' + esc(cn) + ' pour ces filtres.</p>'; return }
     const V = cr.filter(([m, p]) => m.winner === p).length;
     let gw = 0, gl = 0, pts = 0, ab = 0, gn = 0;
@@ -451,7 +469,7 @@ function renderStats() {
     out += '<div class="tiles">' + tile(cr.length, 'partie' + (cr.length > 1 ? 's' : '')) + tile(pct(V, cr.length) + ' %', V + ' victoire' + (V > 1 ? 's' : '')) + tile(gw + '–' + gl, 'manches gagnées–perdues') + tile(gn ? (pts / gn).toFixed(1).replace('.', ',') : '–', 'points par manche') + tile(durTxt(cr.map(([m]) => m)), 'durée moyenne') + tile(ab, 'abandon' + (ab > 1 ? 's' : '')) + '</div>';
     if (!me) out += '<h3>Joueurs</h3>' + bars(agg(cr, pkey, pname, (m, p) => m.winner === p));
     const vs = agg(cr, (m, p) => m.champs && m.champs[1 - p] || '', (m, p) => cname(m.champs[1 - p]), (m, p) => m.winner === p);
-    if (vs.length) out += '<h3>Contre les légendes</h3>' + bars(vs);
+    if (vs.length) out += '<h3>Contre les légendes</h3>' + bars(vs, false, true);
     out += '<h3>Contre les joueurs</h3>' + bars(agg(cr, (m, p) => pkey(m, 1 - p), (m, p) => pname(m, 1 - p), (m, p) => m.winner === p));
     out += origin('Origine des points avec ' + cn);
     $('stats').innerHTML = out; return;
@@ -470,7 +488,7 @@ function renderStats() {
     ms.forEach(m => m.games.forEach(g => (g.log || []).forEach(l => l.forEach(t => { if (t in ty) ty[t]++ }))));
   }
   const champs = agg(rows, (m, p) => m.champs && m.champs[p] || '', (m, p) => cname(m.champs[p]), (m, p) => m.winner === p);
-  out += '<h3>' + (me ? 'Ses champions' : 'Champions') + ' <small class="by">par utilisation, touche pour le détail</small></h3>' + (champs.length ? bars(champs, true) : '<p class="empty">Les champions seront comptés à partir des prochains matchs.</p>');
+  out += '<h3>' + (me ? 'Ses champions' : 'Champions') + ' <small class="by">par utilisation, touche pour le détail</small></h3>' + (champs.length ? bars(champs, true, true) : '<p class="empty">Les champions seront comptés à partir des prochains matchs.</p>');
   if (me) out += '<h3>Contre les joueurs</h3>' + bars(agg(rows, (m, p) => pkey(m, 1 - p), (m, p) => pname(m, 1 - p), (m, p) => m.winner === p));
   else out += '<h3>Joueurs</h3>' + bars(agg(rows, pkey, pname, (m, p) => m.winner === p));
   const ab = {}; rows.forEach(([m, p]) => m.games.forEach(g => { if (g.c !== p) return; const k = pkey(m, p), e = ab[k] || (ab[k] = { n: pname(m, p), c: 0, at: [] }); e.c++; e.at.push(g.s[p] + '–' + g.s[1 - p]) }));
@@ -569,7 +587,7 @@ $('hf').addEventListener('change', e => { P.folder = e.target.value; saveP() });
 $('start').addEventListener('click', () => {
   const go = () => {
     [0, 1].forEach(p => { P.names[p] = profName(P.pids[p]) || 'Joueur ' + (p + 1) }); saveP();
-    S = { fmt: P.fmt, folder: P.folder, vs: 8, score: [0, 0], xp: [0, 0], wins: [0, 0], log: [[], []], games: [], start: Date.now(), msg: 'Bonne partie !', warn: false };
+    S = { fmt: P.fmt, folder: P.folder, vs: 8, score: [0, 0], xp: [0, 0], wins: [0, 0], log: [[], []], games: [], tt: [0, 0], ta: null, ts: null, start: Date.now(), msg: 'Bonne partie !', warn: false };
     hist = []; saveS(); showView('game'); openPick([0, 1]);
   };
   if (S) arm($('start'), go); else go();
@@ -619,7 +637,12 @@ function render() {
   $('info').classList.toggle('warn', S.warn);
   $('vs').textContent = S.vs;
   $('face').checked = P.face;
+  $('tto').checked = !!P.turnT;
+  [0, 1].forEach(p => $('tb' + p).hidden = !P.turnT);
+  $('app').classList.toggle('tt', !!P.turnT);
   const w = winner();
+  if (w !== undefined) pauseT();
+  tick();
   $('win').classList.toggle('show', w !== undefined);
   if (w !== undefined) {
     const final = S.wins[w] + 1 >= need(), mw = S.wins.slice(); mw[w]++;
@@ -660,11 +683,39 @@ function undo() { if (!hist.length) return; S = JSON.parse(hist.pop()); say('Act
 document.querySelectorAll('[data-pt]').forEach(b => b.addEventListener('click', () => add(+b.dataset.pt, 1, b.dataset.t)));
 document.querySelectorAll('[data-xp]').forEach(b => b.addEventListener('click', () => addXp(+b.dataset.xp, +b.dataset.d)));
 $('wundo').addEventListener('click', undo);
+const fmtT = ms => { const s = Math.max(0, Math.floor(ms / 1000)), hh = Math.floor(s / 3600), mm = Math.floor(s % 3600 / 60), ss = s % 60; return (hh ? hh + ':' + String(mm).padStart(2, '0') : mm) + ':' + String(ss).padStart(2, '0') };
+function pauseT() { if (!S || !S.tt || S.ta === null || S.ta === undefined) return; S.tt[S.ta] += Date.now() - S.ts; S.ta = null; S.ts = null; saveS() }
+function tick() {
+  if (!S || $('app').hidden) return;
+  if (!S.tt) { S.tt = [0, 0]; S.ta = null }
+  const now = Date.now();
+  $('clk').textContent = fmtT(now - (S.start || now));
+  if (!P.turnT) return;
+  [0, 1].forEach(p => {
+    const run = S.ta === p;
+    $('tc' + p).textContent = fmtT(S.tt[p] + (run ? now - S.ts : 0));
+    $('tb' + p).classList.toggle('on', run);
+    const b = $('tbtn' + p);
+    b.textContent = S.ta === null || S.ta === undefined ? 'Mon tour' : 'Fin de tour';
+    b.classList.toggle('wait', S.ta !== null && S.ta !== undefined && !run);
+  });
+}
+setInterval(tick, 1000);
+[0, 1].forEach(p => $('tbtn' + p).addEventListener('click', () => {
+  if (!S || winner() !== undefined) return;
+  if (!S.tt) S.tt = [0, 0];
+  const now = Date.now();
+  if (S.ta === null || S.ta === undefined) { S.ta = p; S.ts = now; say('Tour de ' + nm(p) + '.') }
+  else if (S.ta === p) { S.tt[p] += now - S.ts; S.ta = 1 - p; S.ts = now; say('Tour de ' + nm(1 - p) + '.') }
+  saveS(); tick();
+}));
+$('tto').addEventListener('change', e => { P.turnT = e.target.checked; if (!P.turnT) pauseT(); saveP(); render() });
 function endGame(w, c) {
+  pauseT();
   const g = { s: S.score.slice(), w, log: S.log }; if (c !== undefined) g.c = c;
   S.games.push(g); S.wins[w]++;
   if (S.wins[w] >= need()) {
-    DB.matches.unshift({ id: String(Date.now()), date: Date.now(), dur: Date.now() - (S.start || Date.now()), folder: S.folder, fmt: S.fmt, names: [nm(0), nm(1)], pids: P.pids.slice(), champs: P.champ.slice(), games: S.games, wins: S.wins, winner: w });
+    DB.matches.unshift({ id: String(Date.now()), date: Date.now(), dur: Date.now() - (S.start || Date.now()), folder: S.folder, fmt: S.fmt, names: [nm(0), nm(1)], pids: P.pids.slice(), champs: P.champ.slice(), games: S.games, wins: S.wins, winner: w, tt: S.tt && (S.tt[0] || S.tt[1]) ? S.tt.slice() : undefined });
     if (!DB.folders.includes(S.folder)) DB.folders.push(S.folder);
     saveDB(); openF = S.folder; tab = 'rec'; S = null; hist = []; saveS();
     $('win').classList.remove('show'); showView('home');
@@ -689,7 +740,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape') $('sheet').c
 $('toHome').addEventListener('click', () => showView('home'));
 $('swap').addEventListener('click', () => {
   const r = a => a.reverse();
-  const flip = o => { [o.score, o.xp, o.wins, o.log || []].forEach(r); (o.games || []).forEach(g => { g.s.reverse(); if (g.log) g.log.reverse(); g.w = 1 - g.w }) };
+  const flip = o => { [o.score, o.xp, o.wins, o.log || [], o.tt || []].forEach(r); if (o.ta === 0 || o.ta === 1) o.ta = 1 - o.ta; (o.games || []).forEach(g => { g.s.reverse(); if (g.log) g.log.reverse(); g.w = 1 - g.w }) };
   [P.names, P.img, P.champ, P.art, P.pids].forEach(r); P.sw = !P.sw;
   flip(S); hist = hist.map(j => { const o = JSON.parse(j); flip(o); return JSON.stringify(o) });
   shown[0] = shown[1] = undefined; saveP(); say('Joueurs inversés.'); saveS(); render(); $('sheet').classList.remove('show');
@@ -800,6 +851,7 @@ async function loadChamps() {
   try { const c = JSON.parse(localStorage.getItem(CK)); if (c && c.v && Date.now() - c.at < 7 * 864e5) { ddv = c.v; return } } catch (e) {}
   try { ddv = String((await (await fetch(DD + '/api/versions.json')).json())[0]); localStorage.setItem(CK, JSON.stringify({ at: Date.now(), v: ddv })) } catch (e) {}
   if ($('pick').classList.contains('show')) drawPick();
+  if (tab === 'stats' && !$('home').hidden) renderStats();
 }
 if (DD_ON) loadChamps(); else document.querySelectorAll('.ddsel').forEach(el => el.hidden = true);
 showView('home');
