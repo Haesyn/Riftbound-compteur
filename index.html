@@ -370,7 +370,7 @@ h2.ch{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 <script>
 {
 const DD_ON = true;
-const APP_V = '20261204023700';
+const APP_V = '20261204023823';
 const $ = id => document.getElementById(id);
 const K_P = 'riftbound-prefs', K_M = 'riftbound-match', K_DB = 'riftbound-db', CK = 'riftbound-dd-v2';
 const DD = 'https://ddragon.leagueoflegends.com';
@@ -724,7 +724,7 @@ let rolling = false;
 $('dice').addEventListener('click', () => {
   if (!S || rolling) return;
   rolling = true; $('dice').disabled = true;
-  const p = Math.random() < .5 ? 0 : 1, n = 13 + p;
+  const p = Math.random() < .5 ? 0 : 1, n = 11 + p;
   const mark = q => [0, 1].forEach(k => $('pl' + k).classList.toggle('roll', k === q));
   const finish = () => {
     [0, 1].forEach(k => $('pl' + k).classList.remove('roll'));
@@ -736,8 +736,8 @@ $('dice').addEventListener('click', () => {
     document.body.appendChild(t); setTimeout(() => t.remove(), 1900);
     const pl = $('pl' + p); pl.classList.add('pick'); setTimeout(() => pl.classList.remove('pick'), 1900);
   };
-  let i = 0, d = 55;
-  const step = () => { mark(i % 2); if (++i >= n) return setTimeout(finish, d + 120); d *= 1.19; setTimeout(step, d) };
+  let i = 0, d = 50;
+  const step = () => { mark(i % 2); if (++i >= n) return setTimeout(finish, d + 120); d *= 1.17; setTimeout(step, d) };
   step();
 });
 $('tto').addEventListener('change', e => { P.turnT = e.target.checked; if (!P.turnT) pauseT(); saveP(); render() });
