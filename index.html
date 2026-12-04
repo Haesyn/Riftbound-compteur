@@ -367,7 +367,7 @@ h2.ch{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 <script>
 {
 const DD_ON = true;
-const APP_V = '20261204022940';
+const APP_V = '20261204023216';
 const $ = id => document.getElementById(id);
 const K_P = 'riftbound-prefs', K_M = 'riftbound-match', K_DB = 'riftbound-db', CK = 'riftbound-dd-v2';
 const DD = 'https://ddragon.leagueoflegends.com';
@@ -593,7 +593,7 @@ $('hf').addEventListener('change', e => { P.folder = e.target.value; saveP() });
 $('start').addEventListener('click', () => {
   const go = () => {
     [0, 1].forEach(p => { P.names[p] = profName(P.pids[p]) || 'Joueur ' + (p + 1) }); saveP();
-    S = { fmt: P.fmt, folder: P.folder, vs: 8, score: [0, 0], xp: [0, 0], wins: [0, 0], log: [[], []], games: [], tt: [0, 0], ta: null, ts: null, start: Date.now(), msg: 'Bonne partie !', warn: false };
+    S = { fmt: P.fmt, folder: P.folder, vs: 8, score: [0, 0], xp: [0, 0], wins: [0, 0], log: [[], []], games: [], tt: [0, 0], ta: null, ts: null, start: null, msg: 'Bonne partie !', warn: false };
     hist = []; saveS(); showView('game'); openPick([0, 1]);
   };
   if (S) arm($('start'), go); else go();
@@ -604,7 +604,7 @@ $('dropBtn').addEventListener('click', () => arm($('dropBtn'), () => { S = null;
 /* ---------- Partie ---------- */
 function add(p, d, t) {
   if (d < 0 && S.score[p] === 0) return;
-  snap(); S.score[p] += d; bumped = p;
+  snap(); startClock(); S.score[p] += d; bumped = p;
   if (d > 0) S.log[p].push(t || 'p'); else S.log[p].pop();
   say(nm(p) + (d > 0 ? ' +1' + (t ? ' (' + TNAME[t] + ')' : '') : ' −1')); done();
 }
@@ -691,12 +691,13 @@ document.querySelectorAll('[data-pt]').forEach(b => b.addEventListener('click', 
 document.querySelectorAll('[data-xp]').forEach(b => b.addEventListener('click', () => addXp(+b.dataset.xp, +b.dataset.d)));
 $('wundo').addEventListener('click', undo);
 const fmtT = ms => { const s = Math.max(0, Math.floor(ms / 1000)), hh = Math.floor(s / 3600), mm = Math.floor(s % 3600 / 60), ss = s % 60; return (hh ? hh + ':' + String(mm).padStart(2, '0') : mm) + ':' + String(ss).padStart(2, '0') };
+const startClock = () => { if (S && !S.start) S.start = Date.now() };
 function pauseT() { if (!S || !S.tt || S.ta === null || S.ta === undefined) return; S.tt[S.ta] += Date.now() - S.ts; S.ta = null; S.ts = null; saveS() }
 function tick() {
   if (!S || $('app').hidden) return;
   if (!S.tt) { S.tt = [0, 0]; S.ta = null }
   const now = Date.now();
-  $('clk').textContent = fmtT(now - (S.start || now));
+  $('clk').textContent = fmtT(S.start ? now - S.start : 0);
   if (!P.turnT) return;
   [0, 1].forEach(p => {
     const run = S.ta === p;
@@ -712,13 +713,14 @@ setInterval(tick, 1000);
   if (!S || winner() !== undefined) return;
   if (!S.tt) S.tt = [0, 0];
   const now = Date.now();
-  if (S.ta === null || S.ta === undefined) { S.ta = p; S.ts = now; say('Tour de ' + nm(p) + '.') }
+  if (S.ta === null || S.ta === undefined) { S.ta = p; S.ts = now; startClock(); say('Tour de ' + nm(p) + '.') }
   else if (S.ta === p) { S.tt[p] += now - S.ts; S.ta = 1 - p; S.ts = now; say('Tour de ' + nm(1 - p) + '.') }
   saveS(); tick();
 }));
 $('dice').addEventListener('click', () => {
   if (!S) return;
   const p = Math.random() < .5 ? 0 : 1;
+  startClock();
   if (P.turnT) { if (!S.tt) S.tt = [0, 0]; S.ta = p; S.ts = Date.now() }
   say(nm(p) + ' commence.'); saveS(); render();
   document.querySelectorAll('.toast').forEach(t => t.remove());
