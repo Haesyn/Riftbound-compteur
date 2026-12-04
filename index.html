@@ -490,7 +490,7 @@ html.rotL .box,html.rotR .box{max-height:calc(100vw - 32px)}
 <script>
 {
 const DD_ON = true;
-const APP_V = '20261204035702';
+const APP_V = '20261204040048';
 const $ = id => document.getElementById(id);
 const K_P = 'riftbound-prefs', K_M = 'riftbound-match', K_DB = 'riftbound-db', CK = 'riftbound-dd-v2';
 const DD = 'https://ddragon.leagueoflegends.com';
@@ -590,7 +590,7 @@ function genDemo() {
   if (!DB.folders.includes('Démo')) DB.folders.push('Démo');
   DB.matches = DB.matches.concat(out).sort((x, y) => y.date - x.date); saveDB();
 }
-function setTab(t) { if (t === 'stats' && !statInit) { statInit = true; statP = DB.me || '' } tab = t; renderHome(); window.scrollTo(0, 0) }
+function setTab(t) { kbdDone(); if (t === 'stats' && !statInit) { statInit = true; statP = DB.me || '' } tab = t; renderHome(); window.scrollTo(0, 0) }
 document.querySelectorAll('[data-tab]').forEach(b => b.addEventListener('click', () => setTab(b.dataset.tab)));
 function renderStats() {
   const inF = DB.matches.filter(m => !statF || under(m.folder, statF));
@@ -777,7 +777,7 @@ $('org').addEventListener('click', e => {
   else if (d.of !== undefined) { orgOpen = d.of; orgAct = ''; renderOrg(); window.scrollTo(0, 0) }
   else if (d.oback !== undefined) { orgOpen = parent(orgOpen); orgAct = ''; renderOrg() }
   else if (d.act !== undefined) { orgAct = d.act; renderOrg() }
-  else if (d.cancel !== undefined) { orgAct = ''; renderOrg() }
+  else if (d.cancel !== undefined) { orgAct = ''; kbdDone(); renderOrg() }
   else if (d.today !== undefined) { const i = $('org').querySelector('[data-f="sub"] input'); i.value = leaf(orgOpen) + ' du ' + today(); i.focus() }
   else if (d.osrc !== undefined) { orgSrc = orgOpen; orgView = 'p'; orgSel.clear(); renderOrg(); window.scrollTo(0, 0) }
   else if (d.oall !== undefined) { const ms = DB.matches.filter(m => orgSrc === null || m.folder === orgSrc); if (orgSel.size === ms.length) orgSel.clear(); else ms.forEach(m => orgSel.add(m.id)); renderOrg() }
@@ -795,8 +795,12 @@ $('org').addEventListener('submit', e => {
   else if (k === 'mv') { const p = fm.querySelector('select').value; if (!(p && under(p, orgOpen))) relocate(orgOpen, (p ? p + SEP : '') + leaf(orgOpen)) }
   else if (k === 'sub') { const f = mkFolder(orgOpen, v); if (f) toastMsg('Sous-dossier « ' + leaf(f) + ' » créé') }
   else if (k === 'root') { const f = mkFolder('', v); if (f) toastMsg('Dossier « ' + leaf(f) + ' » créé') }
-  orgAct = ''; renderOrg();
+  orgAct = ''; kbdDone(); renderOrg();
 });
+// iOS : après fermeture du clavier, la page peut rester décalée (barre d'onglets remontée) → on la recale
+function kbdDone() { const a = document.activeElement; if (a && /INPUT|SELECT|TEXTAREA/.test(a.tagName)) a.blur(); setTimeout(() => window.scrollTo(window.scrollX, window.scrollY), 80) }
+document.addEventListener('focusout', () => setTimeout(() => { const a = document.activeElement; if (!a || !/INPUT|SELECT|TEXTAREA/.test(a.tagName)) window.scrollTo(window.scrollX, window.scrollY) }, 120));
+if (window.visualViewport) visualViewport.addEventListener('resize', () => { if (Math.abs(visualViewport.height - innerHeight) < 2) window.scrollTo(window.scrollX, window.scrollY) });
 function toastMsg(txt) { const t = document.createElement('div'); t.className = 'toast small'; t.textContent = txt; document.body.appendChild(t); setTimeout(() => t.remove(), 1900) }
 function renderHome() {
   ['home', 'rec', 'stats', 'org'].forEach(t => $('t-' + t).hidden = tab !== t);
@@ -854,7 +858,7 @@ $('rec').addEventListener('click', e => {
 });
 $('rec').addEventListener('submit', e => {
   e.preventDefault();
-  const f = mkFolder(openF, $('nfn').value); if (!f) return;
+  kbdDone(); const f = mkFolder(openF, $('nfn').value); if (!f) return;
   P.folder = f; saveP(); renderHome();
 });
 document.querySelectorAll('[data-fmt]').forEach(b => b.addEventListener('click', () => { P.fmt = +b.dataset.fmt; saveP(); renderHome() }));
@@ -865,7 +869,7 @@ document.querySelectorAll('[data-fmt]').forEach(b => b.addEventListener('click',
 }));
 $('pf').addEventListener('submit', e => {
   e.preventDefault();
-  const n = $('pfn').value.trim(); if (!n) return;
+  kbdDone(); const n = $('pfn').value.trim(); if (!n) return;
   let x = DB.profiles.find(q => q.n.toLowerCase() === n.toLowerCase());
   if (!x) { x = { id: 'p' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), n }; DB.profiles.push(x); saveDB() }
   const free = [0, 1].find(p => !P.pids[p]);
@@ -877,7 +881,7 @@ $('plist').addEventListener('click', e => { const fv = e.target.closest('[data-f
 $('hf').addEventListener('change', e => { P.folder = e.target.value; saveP(); $('hfForm').hidden = true; renderHome() });
 $('hfAdd').addEventListener('click', () => { const fm = $('hfForm'); fm.hidden = !fm.hidden; if (!fm.hidden) { $('hfn').value = ''; $('hfn').placeholder = 'Ex. : ' + leaf(P.folder) + ' du ' + today(); $('hfn').focus() } });
 $('hfDate').addEventListener('click', () => { $('hfn').value = leaf(P.folder) + ' du ' + today(); $('hfn').focus() });
-$('hfForm').addEventListener('submit', e => { e.preventDefault(); const f = mkFolder(P.folder, $('hfn').value); if (!f) { $('hfForm').hidden = true; return } P.folder = f; saveP(); $('hfForm').hidden = true; renderHome() });
+$('hfForm').addEventListener('submit', e => { e.preventDefault(); kbdDone(); const f = mkFolder(P.folder, $('hfn').value); if (!f) { $('hfForm').hidden = true; return } P.folder = f; saveP(); $('hfForm').hidden = true; renderHome() });
 $('start').addEventListener('click', () => {
   const go = () => {
     [0, 1].forEach(p => { P.names[p] = profName(P.pids[p]) || 'Joueur ' + (p + 1) }); saveP();
