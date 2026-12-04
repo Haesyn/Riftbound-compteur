@@ -145,6 +145,9 @@ h2.ch{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 .hist{position:absolute!important;left:12px;top:calc(58px + var(--st,0px));bottom:calc(80px + var(--sb,0px));display:flex;flex-direction:column;flex-wrap:wrap;justify-content:flex-end;align-content:flex-start;gap:3px;pointer-events:none}
 .hist i{flex:none;display:grid;place-items:center;width:max(14px,min(38px,9.5cqi,calc((100cqh - 159px - var(--st,0px) - var(--sb,0px)) / 8)));aspect-ratio:1;border-radius:10px;background:rgba(0,0,0,.55);border:1px solid var(--hair)}
 .hist i.p::before{content:"";width:28%;height:28%;transform:rotate(45deg);border:1.5px solid var(--gold)}
+.hist i.cur{background:linear-gradient(180deg,var(--gold2),var(--gold));border-color:var(--gold2)}
+.hist i.cur svg{color:#0a0a0b}
+.hist i.cur.p::before{border-color:#0a0a0b}
 .hist i:last-child{border-color:var(--gold);box-shadow:0 0 10px rgba(212,175,90,.35)}
 .pl{--g:linear-gradient(180deg,#ffffff 0%,#f7f3ea 40%,#cfc7b6 52%,#f1ece2 63%,#ffffff 100%);--e1:#d9d2c3;--e2:#b9b1a1;--e3:#958d7e}
 .pl[data-c="1"]{--g:linear-gradient(180deg,#fff4cc 0%,#f4d98d 36%,#cfa64e 52%,#eecb79 64%,#fff1c0 100%);--e1:#d8b05a;--e2:#b48a35;--e3:#8a6624}
@@ -382,7 +385,7 @@ h2.ch{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 <script>
 {
 const DD_ON = true;
-const APP_V = '20261204030220';
+const APP_V = '20261204030612';
 const $ = id => document.getElementById(id);
 const K_P = 'riftbound-prefs', K_M = 'riftbound-match', K_DB = 'riftbound-db', CK = 'riftbound-dd-v2';
 const DD = 'https://ddragon.leagueoflegends.com';
@@ -641,7 +644,8 @@ function render() {
     const s = $('s' + p); s.textContent = S.score[p];
     if (bumped === p) { s.classList.remove('bump'); void s.offsetWidth; s.classList.add('bump') }
     $('x' + p).textContent = S.xp[p];
-    $('h' + p).innerHTML = S.log[p].map(t => '<i title="' + TNAME[t] + '" class="' + t + '">' + (ICON[t] || '') + '</i>').join('');
+    const from = P.turnT && S.ta === p && S.tm ? S.tm[p] : Infinity;
+    $('h' + p).innerHTML = S.log[p].map((t, i) => '<i title="' + TNAME[t] + '" class="' + t + (i >= from ? ' cur' : '') + '">' + (ICON[t] || '') + '</i>').join('');
     $('w' + p).hidden = S.fmt !== 3;
     $('w' + p).textContent = 'Manches ' + S.wins[p] + '/2';
     $('pp' + p).innerHTML = Array.from({ length: S.vs }, (_, i) => '<i class="pip' + (i < S.score[p] ? ' f' : '') + (i === S.vs - 1 ? ' last' : '') + '"></i>').join('');
@@ -730,9 +734,10 @@ setInterval(tick, 1000);
   if (!S || winner() !== undefined) return;
   if (!S.tt) S.tt = [0, 0];
   const now = Date.now();
+  S.tm = [S.log[0].length, S.log[1].length];
   if (S.ta === null || S.ta === undefined) { S.ta = p; S.ts = now; startClock(); if (S.first == null) S.first = p; say('Tour de ' + nm(p) + '.') }
   else if (S.ta === p) { S.tt[p] += now - S.ts; S.ta = 1 - p; S.ts = now; say('Tour de ' + nm(1 - p) + '.') }
-  saveS(); tick();
+  saveS(); render();
 }));
 function announce(p, txt) {
   document.querySelectorAll('.toast').forEach(t => t.remove());
@@ -742,7 +747,7 @@ function announce(p, txt) {
 }
 let rolling = false;
 function setFirst(p) {
-  startClock(); S.first = p;
+  startClock(); S.first = p; S.tm = [S.log[0].length, S.log[1].length];
   if (P.turnT) { if (!S.tt) S.tt = [0, 0]; S.ta = p; S.ts = Date.now() }
   say(nm(p) + ' commence.'); saveS(); render();
   announce(p, nm(p) + ' commence !');
@@ -776,7 +781,7 @@ function endGame(w, c) {
     $('win').classList.remove('show'); showView('home');
   } else {
     S.score = [0, 0]; S.xp = [0, 0]; S.log = [[], []]; S.vs = 8; hist = [];
-    const lo = 1 - w; S.first = lo;
+    const lo = 1 - w; S.first = lo; S.tm = [0, 0];
     if (P.turnT) { if (!S.tt) S.tt = [0, 0]; S.ta = lo; S.ts = Date.now() }
     setTimeout(() => announce(lo, nm(lo) + ' commence !'), 60);
     say(c !== undefined ? nm(c) + ' concède la manche ' + S.games.length + '. Manche ' + (S.games.length + 1) + ' : c\'est parti !' : 'Manche ' + (S.games.length + 1) + ' : c\'est parti !'); saveS(); render();
@@ -798,7 +803,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape') $('sheet').c
 $('toHome').addEventListener('click', () => showView('home'));
 $('swap').addEventListener('click', () => {
   const r = a => a.reverse();
-  const flip = o => { [o.score, o.xp, o.wins, o.log || [], o.tt || []].forEach(r); if (o.ta === 0 || o.ta === 1) o.ta = 1 - o.ta; (o.games || []).forEach(g => { g.s.reverse(); if (g.log) g.log.reverse(); g.w = 1 - g.w }) };
+  const flip = o => { [o.score, o.xp, o.wins, o.log || [], o.tt || [], o.tm || []].forEach(r); if (o.ta === 0 || o.ta === 1) o.ta = 1 - o.ta; (o.games || []).forEach(g => { g.s.reverse(); if (g.log) g.log.reverse(); g.w = 1 - g.w }) };
   [P.names, P.img, P.champ, P.art, P.pids].forEach(r); P.sw = !P.sw;
   flip(S); hist = hist.map(j => { const o = JSON.parse(j); flip(o); return JSON.stringify(o) });
   shown[0] = shown[1] = undefined; saveP(); say('Joueurs inversés.'); saveS(); render(); $('sheet').classList.remove('show');
