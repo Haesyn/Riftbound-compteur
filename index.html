@@ -5,6 +5,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0a0a0b">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>Compteur Riftbound</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://ddragon.leagueoflegends.com" crossorigin>
@@ -84,11 +86,11 @@ input[type=text],select{min-height:44px;border-radius:10px;border:1px solid var(
 /* Partie */
 .app{height:100dvh;max-width:640px;margin:0 auto;display:grid;grid-template-rows:minmax(0,1fr) auto minmax(0,1fr)}
 .pl{--acc:var(--ink);container-type:size;position:relative;isolation:isolate;display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:6px;padding:12px 14px;color:var(--ink);cursor:pointer;touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;overflow:hidden}
-.pl[data-p="0"]{padding-bottom:max(12px,env(safe-area-inset-bottom))}
+.pl[data-p="0"]{--sb:max(0px,env(safe-area-inset-bottom) - 12px);padding-bottom:max(12px,env(safe-area-inset-bottom))}
 .pl[data-c="0"]{background:var(--grain),radial-gradient(110% 70% at 50% 100%,rgba(244,241,234,.07),transparent 65%),#0b0b0c}
 .pl[data-c="1"]{--acc:var(--gold);background:var(--grain),radial-gradient(110% 70% at 50% 100%,rgba(212,175,90,.12),transparent 65%),#0b0b0c}
-.face .pl[data-p="1"]{transform:rotate(180deg);padding-bottom:max(12px,env(safe-area-inset-top))}
-.app:not(.face) .pl[data-p="1"]{padding-top:max(12px,env(safe-area-inset-top))}
+.face .pl[data-p="1"]{--sb:max(0px,env(safe-area-inset-top) - 12px);transform:rotate(180deg);padding-bottom:max(12px,env(safe-area-inset-top))}
+.app:not(.face) .pl[data-p="1"]{--st:max(0px,env(safe-area-inset-top) - 12px);padding-top:max(12px,env(safe-area-inset-top))}
 .top{display:flex;align-items:center;gap:8px;text-shadow:0 1px 8px rgba(0,0,0,.8)}
 .nm{flex:1;font:800 clamp(22px,7cqi,30px)/1.15 Cinzel,serif;letter-spacing:.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:2px 0;color:transparent;background:var(--g);-webkit-background-clip:text;background-clip:text;filter:drop-shadow(0 1px 0 var(--e2)) drop-shadow(0 3px 6px rgba(0,0,0,.8));text-shadow:none}
 .chip{font-size:13px;font-weight:700;padding:4px 10px;border-radius:99px;border:1px solid var(--hair);color:var(--gold2);white-space:nowrap}
@@ -99,7 +101,7 @@ input[type=text],select{min-height:44px;border-radius:10px;border:1px solid var(
 .art.img{opacity:.55}
 .pl::after{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;background:linear-gradient(180deg,rgba(10,10,11,.85) 0,rgba(10,10,11,0) 22%,rgba(10,10,11,0) 66%,rgba(10,10,11,.9) 100%)}
 .art.img .dia,.art.img .lname{display:none}
-.lname{position:absolute;left:0;right:0;bottom:90px;font:700 15px Cinzel,serif;color:var(--acc);text-align:center;padding:0 8px}
+.lname{position:absolute;left:0;right:0;bottom:calc(90px + var(--sb,0px));font:700 15px Cinzel,serif;color:var(--acc);text-align:center;padding:0 8px}
 .dia{width:min(26cqi,34cqh);aspect-ratio:1;border:1px solid var(--hair);transform:rotate(45deg);display:grid;place-items:center;outline:1px solid rgba(212,175,90,.2);outline-offset:12px}
 .dia b{transform:rotate(-45deg);font:800 min(14cqi,20cqh)/1 Cinzel,serif;color:var(--acc);opacity:.85}
 .mid{display:grid;grid-template-columns:48% 52%;align-items:center}
@@ -118,7 +120,7 @@ input[type=text],select{min-height:44px;border-radius:10px;border:1px solid var(
 .hist svg{width:58%;height:58%;flex:none;color:var(--gold)}
 .hist i.c{background:linear-gradient(180deg,#4a3a17,#2b220e);border-color:var(--gold)}.hist i.c svg{color:var(--gold2)}
 .hist i.a svg{color:var(--ink)}
-.hist{position:absolute!important;left:12px;top:64px;bottom:82px;display:flex;flex-direction:column;flex-wrap:wrap;justify-content:flex-end;align-content:flex-start;gap:6px;pointer-events:none}
+.hist{position:absolute!important;left:12px;top:calc(64px + var(--st,0px));bottom:calc(82px + var(--sb,0px));display:flex;flex-direction:column;flex-wrap:wrap;justify-content:flex-end;align-content:flex-start;gap:6px;pointer-events:none}
 .hist i{flex:none;display:grid;place-items:center;width:clamp(30px,min(9.5cqi,8cqh),38px);aspect-ratio:1;border-radius:10px;background:rgba(0,0,0,.55);border:1px solid var(--hair)}
 .hist i.p::before{content:"";width:28%;height:28%;transform:rotate(45deg);border:1.5px solid var(--gold)}
 .hist i:last-child{border-color:var(--gold);box-shadow:0 0 10px rgba(212,175,90,.35)}
@@ -328,6 +330,7 @@ input[type=text],select{min-height:44px;border-radius:10px;border:1px solid var(
 <script>
 {
 const DD_ON = true;
+const APP_V = '20261204020044';
 const $ = id => document.getElementById(id);
 const K_P = 'riftbound-prefs', K_M = 'riftbound-match', K_DB = 'riftbound-db', CK = 'riftbound-dd-v2';
 const DD = 'https://ddragon.leagueoflegends.com';
@@ -706,7 +709,8 @@ function finish(id, art) {
   if (S) say(id ? nm(pickP) + ' joue ' + cname(id) + '.' : 'Pas de légende pour ' + nm(pickP) + '.');
   pickQ.shift(); nextPick();
 }
-const SK = 'riftbound-skins-v1';
+const SK = 'riftbound-skins-v2';
+try { localStorage.removeItem('riftbound-skins-v1') } catch (e) {}
 let skinCache = load(SK, {});
 const thumb = u => u + (u.includes('?') ? '&' : '?') + 'w=260&auto=format';
 const loadingArt = (id, n) => DD + '/cdn/img/champion/loading/' + encodeURIComponent(id) + '_' + n + '.jpg';
@@ -716,12 +720,12 @@ async function getSkins(id) {
   const r = await fetch(DD + '/cdn/' + encodeURIComponent(ddv || '15.1.1') + '/data/fr_FR/champion/' + encodeURIComponent(id) + '.json');
   if (!r.ok) throw new Error('http ' + r.status);
   const d = await r.json(), ch = d.data && d.data[id];
-  const list = (ch && ch.skins || []).map(s => ({ n: Number(s.num) || 0, t: s.num ? String(s.name) : 'Classique' })).filter(s => Number.isInteger(s.n));
+  const list = (ch && ch.skins || []).filter(s => s.parentSkin === undefined && !/chroma/i.test(String(s.name))).map(s => ({ n: Number(s.num) || 0, t: s.num ? String(s.name) : 'Classique' })).filter(s => Number.isInteger(s.n));
   skinCache[id] = { at: Date.now(), list }; store(SK, skinCache);
   return list;
 }
 const cardBtn = a => '<button class="ac" data-u="' + esc(a.u) + '" aria-pressed="' + (P.art[pickP] === a.u) + '"><img alt="' + esc(a.n) + '" loading="lazy" decoding="async" src="' + esc(thumb(a.u)) + '" data-full="' + esc(a.u) + '" onerror="this.onerror=null;this.src=this.dataset.full"><span><b>' + KIND[a.k] + '</b>' + esc(a.s) + '</span></button>';
-const skinBtn = (id, s) => { const u = loadingArt(id, s.n); return '<button class="ac sk" data-u="' + esc(u) + '" aria-pressed="' + (P.art[pickP] === u) + '"><img alt="" loading="lazy" decoding="async" src="' + esc(u) + '"><span>' + esc(s.t) + '</span></button>' };
+const skinBtn = (id, s) => { const u = loadingArt(id, s.n); return '<button class="ac sk" data-u="' + esc(u) + '" aria-pressed="' + (P.art[pickP] === u) + '"><img alt="" loading="lazy" decoding="async" src="' + esc(u) + '" onerror="this.closest(\'button\').remove()"><span>' + esc(s.t) + '</span></button>' };
 async function choose(id) {
   if (!id || !DD_ON) return finish(id, null);
   pickId = id; showArt(true);
@@ -752,6 +756,24 @@ async function loadChamps() {
 }
 if (DD_ON) loadChamps(); else document.querySelectorAll('.ddsel').forEach(el => el.hidden = true);
 showView('home');
+let lastCheck = 0;
+async function checkUpdate() {
+  if (!DD_ON || APP_V === 'dev' || !/^https:/.test(location.protocol) || Date.now() - lastCheck < 60000) return;
+  lastCheck = Date.now();
+  try {
+    const base = location.href.split('#')[0].split('?')[0];
+    const t = await (await fetch(base + '?check=' + Date.now(), { cache: 'no-store' })).text();
+    const m = t.match(/const APP_V = '([^']+)'/);
+    if (!m || m[1] === APP_V) return;
+    let done = ''; try { done = sessionStorage.getItem('rb-updated') || '' } catch (e) {}
+    if (done === m[1]) return;
+    try { sessionStorage.setItem('rb-updated', m[1]) } catch (e) {}
+    location.replace(base + '?v=' + encodeURIComponent(m[1]));
+  } catch (e) {}
+}
+checkUpdate();
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') checkUpdate() });
+addEventListener('pageshow', e => { if (e.persisted) checkUpdate() });
 }
 </script>
 </body>
