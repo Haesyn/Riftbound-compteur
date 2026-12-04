@@ -121,7 +121,7 @@ h2.ch{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 .dia{width:min(26cqi,34cqh);aspect-ratio:1;border:1px solid var(--hair);transform:rotate(45deg);display:grid;place-items:center;outline:1px solid rgba(212,175,90,.2);outline-offset:12px}
 .dia b{transform:rotate(-45deg);font:800 min(14cqi,20cqh)/1 Cinzel,serif;color:var(--acc);opacity:.85}
 .mid{display:grid;grid-template-columns:48% 52%;align-items:center}
-.turn{grid-column:1;grid-row:1;justify-self:center;align-self:end;margin-bottom:4px;display:grid;justify-items:center;gap:6px;padding-left:28px}
+.turn{grid-column:1;grid-row:1;justify-self:center;align-self:center;position:relative;top:11cqh;display:grid;justify-items:center;gap:6px;padding-left:28px}
 .tclock{font:700 clamp(18px,6cqi,26px)/1 Inter,sans-serif;font-variant-numeric:tabular-nums;color:var(--mut);text-shadow:0 1px 8px rgba(0,0,0,.9)}
 .turn.on .tclock{color:var(--gold2)}
 .tbtn{min-height:44px;padding:0 14px;font-size:14px;font-weight:700;color:var(--gold2);border:1.5px solid var(--gold);background:rgba(10,10,11,.7);border-radius:12px}
@@ -382,7 +382,7 @@ h2.ch{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 <script>
 {
 const DD_ON = true;
-const APP_V = '20261204030039';
+const APP_V = '20261204030220';
 const $ = id => document.getElementById(id);
 const K_P = 'riftbound-prefs', K_M = 'riftbound-match', K_DB = 'riftbound-db', CK = 'riftbound-dd-v2';
 const DD = 'https://ddragon.leagueoflegends.com';
