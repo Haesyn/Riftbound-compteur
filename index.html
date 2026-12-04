@@ -93,20 +93,31 @@ h2.ch{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 .dn{display:flex;align-items:center;gap:8px;min-width:0;font-size:14px;overflow:hidden;white-space:nowrap}
 .dn.r{justify-content:flex-end}
 .pname small{display:block;font:500 12px Inter,sans-serif;color:var(--mut);margin-top:2px}
-.tree{display:grid;gap:6px}
-#org .row{flex-wrap:nowrap}#org .row input,#org .row select{min-width:0;flex:1 1 auto}
+#org .row{flex-wrap:nowrap}
 #org .ochk{display:flex;flex-direction:row;grid-template-columns:none;color:#efece6}
-.trow{display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:48px;padding:0 14px 0 calc(14px + var(--d) * 18px);background:var(--card2);text-align:left;font-size:16px}
-.trow.open{border-color:var(--gold);color:var(--gold2)}
-.tn{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.tn i{font-style:normal;color:var(--gold);margin-right:6px}
+#org .grp{background:var(--card2)}
+.frow{padding-left:calc(16px + var(--d) * 20px)!important;flex-wrap:nowrap!important}
+.fico{flex:none;width:20px;height:20px;color:var(--gold)}
+.mico{flex:none;width:20px;height:20px;color:var(--gold)}
+#org .mi{flex-wrap:nowrap}
+#org .mi small{margin-left:auto;font-size:13px;color:var(--mut)}
+.tn{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .tc{flex:none;font-size:13px;color:var(--mut)}
-.tact{display:grid;gap:8px;margin-left:calc(var(--d) * 18px);padding:10px 0 10px 12px;border-left:2px solid var(--gold)}
+.chev{flex:none;width:8px;height:8px;border-right:1.5px solid var(--mut);border-top:1.5px solid var(--mut);transform:rotate(45deg)}
+.back{justify-self:start;min-height:36px;border:none;padding:0 4px;color:var(--gold2);font-size:15px}
+.ohead{display:flex;align-items:center;gap:12px}
+.ohead .fico{width:34px;height:34px}
+.ohead h3{margin:0!important;font-size:22px!important}
+.oform{display:grid;gap:10px}
+.oform .row>*{flex:1 1 0}
+.ohint{display:flex;justify-content:space-between;align-items:center;font-size:13px;color:var(--mut)}
+.lnk{min-height:32px;border:none;padding:0 4px;color:var(--gold2);font-size:14px}
 .olist{list-style:none;margin:0;padding:0;display:grid;gap:6px}
 .ochk{display:flex;gap:12px;align-items:center;padding:10px 12px;border-radius:12px;background:var(--card2);cursor:pointer}
 .ochk input{flex:none;width:22px;height:22px;accent-color:#d4af5a}
 .ochk span{min-width:0;font-size:15px}
 .ochk small{display:block;color:var(--mut);font-size:12px;margin-top:2px}
+.omove[hidden]{display:none!important}
 .omove{position:sticky;bottom:calc(84px + env(safe-area-inset-bottom));display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;padding:10px;border-radius:14px;background:rgba(20,20,22,.96);border:1px solid var(--hair);box-shadow:0 8px 30px rgba(0,0,0,.6)}
 .pcount{font-size:13px;color:var(--mut);white-space:nowrap}
 .prow button{min-height:36px;font-size:13px;padding:0 10px}
@@ -479,7 +490,7 @@ html.rotL .box,html.rotR .box{max-height:calc(100vw - 32px)}
 <script>
 {
 const DD_ON = true;
-const APP_V = '20261204035228';
+const APP_V = '20261204035702';
 const $ = id => document.getElementById(id);
 const K_P = 'riftbound-prefs', K_M = 'riftbound-match', K_DB = 'riftbound-db', CK = 'riftbound-dd-v2';
 const DD = 'https://ddragon.leagueoflegends.com';
@@ -711,53 +722,80 @@ function destOpts(f) {
   const walk = (p, d) => kids(p).forEach(x => { if (under(x, f)) return; out.push('<option value="' + esc(x) + '"' + (x === parent(f) ? ' selected' : '') + '>' + ' '.repeat(d) + (d ? '› ' : '') + esc(leaf(x)) + '</option>'); walk(x, d + 1) });
   walk('', 0); return out.join('');
 }
+let orgView = 'f', orgAct = '';
+const FICO = '<svg class="fico" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 6.5a2 2 0 0 1 2-2h4.2l2 2.2h8.8a2 2 0 0 1 2 2v9.8a2 2 0 0 1-2 2h-15a2 2 0 0 1-2-2z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>';
 function renderOrg() {
-  if (orgOpen && !DB.folders.includes(orgOpen)) orgOpen = null;
+  if (orgOpen && !DB.folders.includes(orgOpen)) { orgOpen = null; orgAct = '' }
   if (orgSrc && !DB.folders.includes(orgSrc)) orgSrc = null;
   const tot = f => DB.matches.filter(m => under(m.folder, f)).length;
-  const rows = []; const walk = (p, d) => kids(p).forEach(f => { rows.push([f, d]); walk(f, d + 1) }); walk('', 0);
-  let out = '<h2>Rangement</h2><p class="note">Touche un dossier pour le renommer, le déplacer, y ajouter un sous-dossier ou le supprimer.</p><div class="tree">' + rows.map(([f, d]) => {
-    const prot = DEF_F.includes(f), n = tot(f);
-    let h = '<button class="trow' + (f === orgOpen ? ' open' : '') + '" data-of="' + esc(f) + '" style="--d:' + d + '" aria-expanded="' + (f === orgOpen) + '"><span class="tn">' + (d ? '<i>›</i>' : '') + esc(leaf(f)) + '</span><span class="tc">' + n + ' partie' + (n > 1 ? 's' : '') + '</span></button>';
-    if (f === orgOpen) h += '<div class="tact" style="--d:' + d + '">' + (prot ? '<p class="note">Dossier de base : il ne peut pas être renommé, déplacé ni supprimé.</p>' :
-      '<form class="row" data-ren><input type="text" maxlength="40" value="' + esc(leaf(f)) + '" aria-label="Nouveau nom"><button style="flex:0 0 auto">Renommer</button></form>' +
-      '<form class="row" data-mv><select aria-label="Déplacer dans">' + destOpts(f) + '</select><button style="flex:0 0 auto">Déplacer</button></form>') +
-      '<form class="row" data-sub><input type="text" maxlength="40" placeholder="Nouveau sous-dossier" aria-label="Nom du sous-dossier"><button style="flex:0 0 auto">Créer</button></form>' +
-      '<button data-osrc>Ranger les parties de ce dossier</button>' +
-      (prot ? '' : '<button class="danger" data-odel>Supprimer le dossier' + (kids(f).length ? ' et ses sous-dossiers' : '') + (n ? ' (' + (n > 1 ? 'ses ' + n + ' parties vont' : 'sa partie va') + ' dans « ' + esc(leaf(parent(f) || 'Perso')) + ' »)' : '') + '</button>') + '</div>';
-    return h;
-  }).join('') + '</div><form class="row" data-root><input type="text" maxlength="40" placeholder="Nouveau dossier principal" aria-label="Nom du nouveau dossier principal"><button style="flex:0 0 auto">Créer</button></form>';
-  const ms = DB.matches.filter(m => orgSrc === null || m.folder === orgSrc).sort((a, b) => b.date - a.date);
-  [...orgSel].forEach(id => { if (!ms.some(m => m.id === id)) orgSel.delete(id) });
-  out += '<h3 id="oparts">Ranger des parties</h3><select id="osrc" aria-label="Parties à afficher"><option value="*"' + (orgSrc === null ? ' selected' : '') + '>Toutes les parties</option>' + folderOpts(orgSrc) + '</select>';
-  if (!ms.length) out += '<p class="empty">Aucune partie ici.</p>';
-  else {
-    const all = orgSel.size === ms.length;
-    out += '<button data-oall>' + (all ? 'Tout désélectionner' : 'Tout sélectionner (' + ms.length + ')') + '</button><ul class="olist">' + ms.map(m => '<li><label class="ochk"><input type="checkbox" data-om="' + esc(m.id) + '"' + (orgSel.has(m.id) ? ' checked' : '') + '><span>' + esc(pname(m, 0)) + ' ' + m.wins[0] + ' – ' + m.wins[1] + ' ' + esc(pname(m, 1)) + '<small>' + esc(when(m.date)) + ' · ' + esc(label(m.folder)) + '</small></span></label></li>').join('') + '</ul>';
-    out += '<div class="omove"><select id="odst" aria-label="Dossier de destination">' + folderOpts(orgSrc || P.folder) + '</select><button class="main" data-ogo' + (orgSel.size ? '' : ' disabled') + '>Déplacer (' + orgSel.size + ')</button></div>';
+  const pc = n => n + ' partie' + (n > 1 ? 's' : '');
+  const seg = '<div class="vseg" role="group" aria-label="Vue"><button data-ov="f" aria-pressed="' + (orgView === 'f') + '">Dossiers</button><button data-ov="p" aria-pressed="' + (orgView === 'p') + '">Parties</button></div>';
+  let out = '<h2>Rangement</h2>' + seg;
+  const form = (k, inner, ok) => '<form class="oform" data-f="' + k + '">' + inner + '<div class="row"><button type="button" data-cancel>Annuler</button><button class="main">' + ok + '</button></div></form>';
+  if (orgView === 'f' && !orgOpen) {
+    const rows = []; const walk = (p, d) => kids(p).forEach(f => { rows.push([f, d]); walk(f, d + 1) }); walk('', 0);
+    out += '<div class="grp">' + rows.map(([f, d]) => '<button class="mi frow" data-of="' + esc(f) + '" style="--d:' + d + '">' + FICO + '<span class="tn">' + esc(leaf(f)) + '</span><span class="tc">' + tot(f) + '</span><i class="chev" aria-hidden="true"></i></button>').join('') + '</div>';
+    out += orgAct === 'root' ? form('root', '<label>Nom du dossier principal<input type="text" maxlength="40" autofocus></label>', 'Créer') : '<button class="sub" data-act="root">+ Nouveau dossier principal</button>';
+  } else if (orgView === 'f') {
+    const f = orgOpen, prot = DEF_F.includes(f), sub = kids(f), n = tot(f), par = parent(f);
+    out += '<button class="back" data-oback>‹ ' + esc(par ? leaf(par) : 'Tous les dossiers') + '</button>';
+    out += '<div class="ohead">' + FICO + '<div><h3>' + esc(leaf(f)) + '</h3><p class="note">' + (par ? esc(label(par)) + ' · ' : '') + pc(n) + (prot ? ' · dossier de base' : '') + '</p></div></div>';
+    if (orgAct === 'ren') out += form('ren', '<label>Nouveau nom<input type="text" maxlength="40" value="' + esc(leaf(f)) + '" autofocus></label>', 'Renommer');
+    else if (orgAct === 'mv') out += form('mv', '<label>Déplacer dans<select>' + destOpts(f) + '</select></label>', 'Déplacer');
+    else if (orgAct === 'sub') out += form('sub', '<label>Nom du sous-dossier<input type="text" maxlength="40" placeholder="Ex. : ' + esc(leaf(f) + ' du ' + today()) + '" autofocus></label><button type="button" class="sub" data-today>Remplir avec la date du jour</button>', 'Créer');
+    else {
+      out += '<div class="grp">' +
+        '<button class="mi" data-act="sub">' + ICO_ADD + 'Nouveau sous-dossier</button>' +
+        (n ? '<button class="mi" data-osrc>' + ICO_LIST + 'Ranger ses parties<small>' + pc(n) + '</small></button>' : '') +
+        (prot ? '' : '<button class="mi" data-act="ren">' + ICO_EDIT + 'Renommer</button><button class="mi" data-act="mv">' + ICO_MOVE + 'Déplacer</button>') +
+        '</div>';
+      if (sub.length) out += '<p class="slab">Sous-dossiers</p><div class="grp">' + sub.map(x => '<button class="mi frow" data-of="' + esc(x) + '" style="--d:0">' + FICO + '<span class="tn">' + esc(leaf(x)) + '</span><span class="tc">' + tot(x) + '</span><i class="chev" aria-hidden="true"></i></button>').join('') + '</div>';
+      if (!prot) out += '<button class="danger" data-odel>Supprimer « ' + esc(leaf(f)) + ' »</button><p class="note">' + (n || sub.length ? 'Les parties ne sont pas effacées : elles vont dans « ' + esc(leaf(par || 'Perso')) + ' ».' : 'Le dossier est vide.') + '</p>';
+      else out += '<p class="note">Les dossiers de base ne peuvent être ni renommés, ni déplacés, ni supprimés.</p>';
+    }
+  } else {
+    const ms = DB.matches.filter(m => orgSrc === null || m.folder === orgSrc).sort((a, b) => b.date - a.date);
+    [...orgSel].forEach(id => { if (!ms.some(m => m.id === id)) orgSel.delete(id) });
+    out += '<label>Afficher<select id="osrc"><option value="*"' + (orgSrc === null ? ' selected' : '') + '>Toutes les parties</option>' + folderOpts(orgSrc) + '</select></label>';
+    if (!ms.length) out += '<p class="empty">Aucune partie ici.</p>';
+    else {
+      out += '<div class="ohint"><span>Coche les parties à déplacer</span><button class="lnk" data-oall>' + (orgSel.size === ms.length ? 'Aucune' : 'Toutes') + '</button></div><ul class="olist">' + ms.map(m => '<li><label class="ochk"><input type="checkbox" data-om="' + esc(m.id) + '"' + (orgSel.has(m.id) ? ' checked' : '') + '><span>' + esc(pname(m, 0)) + ' ' + m.wins[0] + ' – ' + m.wins[1] + ' ' + esc(pname(m, 1)) + '<small>' + esc(when(m.date)) + (orgSrc === null ? ' · ' + esc(label(m.folder)) : '') + '</small></span></label></li>').join('') + '</ul>';
+      out += '<div class="omove"' + (orgSel.size ? '' : ' hidden') + '><select id="odst" aria-label="Dossier de destination">' + folderOpts(orgSrc || P.folder) + '</select><button class="main" data-ogo>Déplacer (' + orgSel.size + ')</button></div>';
+    }
   }
   $('org').innerHTML = out;
+  const af = $('org').querySelector('[autofocus]'); if (af) af.focus();
 }
+const ICO_ADD = '<svg class="mico" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 4v12M4 10h12" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>';
+const ICO_EDIT = '<svg class="mico" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 16l1-4 8-8 3 3-8 8z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>';
+const ICO_MOVE = '<svg class="mico" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 10h12M11 6l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const ICO_LIST = '<svg class="mico" viewBox="0 0 20 20" aria-hidden="true"><path d="M7 5h10M7 10h10M7 15h10" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><circle cx="3.5" cy="5" r="1.1" fill="currentColor"/><circle cx="3.5" cy="10" r="1.1" fill="currentColor"/><circle cx="3.5" cy="15" r="1.1" fill="currentColor"/></svg>';
 $('org').addEventListener('click', e => {
   const t = e.target.closest('button'); if (!t || t.type === 'submit' && t.form) return;
-  if (t.dataset.of !== undefined) { orgOpen = orgOpen === t.dataset.of ? null : t.dataset.of; renderOrg() }
-  else if (t.dataset.osrc !== undefined) { orgSrc = orgOpen; orgSel.clear(); renderOrg(); $('oparts').scrollIntoView({ block: 'start' }) }
-  else if (t.dataset.oall !== undefined) { const ms = DB.matches.filter(m => orgSrc === null || m.folder === orgSrc); if (orgSel.size === ms.length) orgSel.clear(); else ms.forEach(m => orgSel.add(m.id)); renderOrg() }
-  else if (t.dataset.ogo !== undefined) { const d = $('odst').value; DB.matches.forEach(m => { if (orgSel.has(m.id)) m.folder = d }); const n = orgSel.size; orgSel.clear(); saveDB(); renderOrg(); toastMsg(n + ' partie' + (n > 1 ? 's déplacées' : ' déplacée') + ' dans « ' + leaf(d) + ' »') }
-  else if (t.dataset.odel !== undefined) arm(t, () => { const f = orgOpen, dst = parent(f) || 'Perso'; DB.folders = DB.folders.filter(x => !under(x, f)); fixPaths(x => under(x, f) ? dst : x); orgOpen = null; renderOrg() });
+  const d = t.dataset;
+  if (d.ov !== undefined) { orgView = d.ov; orgAct = ''; renderOrg() }
+  else if (d.of !== undefined) { orgOpen = d.of; orgAct = ''; renderOrg(); window.scrollTo(0, 0) }
+  else if (d.oback !== undefined) { orgOpen = parent(orgOpen); orgAct = ''; renderOrg() }
+  else if (d.act !== undefined) { orgAct = d.act; renderOrg() }
+  else if (d.cancel !== undefined) { orgAct = ''; renderOrg() }
+  else if (d.today !== undefined) { const i = $('org').querySelector('[data-f="sub"] input'); i.value = leaf(orgOpen) + ' du ' + today(); i.focus() }
+  else if (d.osrc !== undefined) { orgSrc = orgOpen; orgView = 'p'; orgSel.clear(); renderOrg(); window.scrollTo(0, 0) }
+  else if (d.oall !== undefined) { const ms = DB.matches.filter(m => orgSrc === null || m.folder === orgSrc); if (orgSel.size === ms.length) orgSel.clear(); else ms.forEach(m => orgSel.add(m.id)); renderOrg() }
+  else if (d.ogo !== undefined) { const dst = $('odst').value; DB.matches.forEach(m => { if (orgSel.has(m.id)) m.folder = dst }); const n = orgSel.size; orgSel.clear(); saveDB(); renderOrg(); toastMsg(n + ' partie' + (n > 1 ? 's déplacées' : ' déplacée') + ' dans « ' + leaf(dst) + ' »') }
+  else if (d.odel !== undefined) arm(t, () => { const f = orgOpen, dst = parent(f) || 'Perso'; DB.folders = DB.folders.filter(x => !under(x, f)); fixPaths(x => under(x, f) ? dst : x); orgOpen = parent(f); orgAct = ''; renderOrg(); toastMsg('Dossier supprimé') });
 });
 $('org').addEventListener('change', e => {
   const t = e.target;
-  if (t.dataset.om !== undefined) { t.checked ? orgSel.add(t.dataset.om) : orgSel.delete(t.dataset.om); const b = $('org').querySelector('[data-ogo]'); b.disabled = !orgSel.size; b.textContent = 'Déplacer (' + orgSel.size + ')' }
+  if (t.dataset.om !== undefined) { t.checked ? orgSel.add(t.dataset.om) : orgSel.delete(t.dataset.om); const bar = $('org').querySelector('.omove'); bar.hidden = !orgSel.size; bar.querySelector('[data-ogo]').textContent = 'Déplacer (' + orgSel.size + ')'; const ms = DB.matches.filter(m => orgSrc === null || m.folder === orgSrc); $('org').querySelector('[data-oall]').textContent = orgSel.size === ms.length ? 'Aucune' : 'Toutes' }
   else if (t.id === 'osrc') { orgSrc = t.value === '*' ? null : t.value; orgSel.clear(); renderOrg() }
 });
 $('org').addEventListener('submit', e => {
-  e.preventDefault(); const fm = e.target, v = (fm.querySelector('input') || {}).value;
-  if (fm.dataset.ren !== undefined) { const n = String(v).split(SEP).join('-').trim(); if (n) relocate(orgOpen, (parent(orgOpen) ? parent(orgOpen) + SEP : '') + n) }
-  else if (fm.dataset.mv !== undefined) { const p = fm.querySelector('select').value; if (!(p && under(p, orgOpen))) relocate(orgOpen, (p ? p + SEP : '') + leaf(orgOpen)) }
-  else if (fm.dataset.sub !== undefined) { const f = mkFolder(orgOpen, v); if (f) orgOpen = f }
-  else if (fm.dataset.root !== undefined) mkFolder('', v);
-  renderOrg();
+  e.preventDefault(); const fm = e.target, k = fm.dataset.f, inp = fm.querySelector('input'), v = inp ? inp.value : '';
+  if (k === 'ren') { const n = String(v).split(SEP).join('-').trim(); if (n) relocate(orgOpen, (parent(orgOpen) ? parent(orgOpen) + SEP : '') + n) }
+  else if (k === 'mv') { const p = fm.querySelector('select').value; if (!(p && under(p, orgOpen))) relocate(orgOpen, (p ? p + SEP : '') + leaf(orgOpen)) }
+  else if (k === 'sub') { const f = mkFolder(orgOpen, v); if (f) toastMsg('Sous-dossier « ' + leaf(f) + ' » créé') }
+  else if (k === 'root') { const f = mkFolder('', v); if (f) toastMsg('Dossier « ' + leaf(f) + ' » créé') }
+  orgAct = ''; renderOrg();
 });
 function toastMsg(txt) { const t = document.createElement('div'); t.className = 'toast small'; t.textContent = txt; document.body.appendChild(t); setTimeout(() => t.remove(), 1900) }
 function renderHome() {
