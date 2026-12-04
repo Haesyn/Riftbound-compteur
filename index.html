@@ -110,6 +110,11 @@ h2.ch{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 .ohead h3{margin:0!important;font-size:22px!important}
 .oform{display:grid;gap:10px}
 .oform .row>*{flex:1 1 0}
+.ogrp{display:grid;gap:6px}
+.ogh{display:flex;align-items:center;gap:8px;margin-top:6px;padding:0 2px}
+.ogh .fico{width:16px;height:16px}
+.ogh b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:700 15px Cinzel,serif;color:var(--gold2)}
+.ogh span{font-size:12px;color:var(--mut)}
 .ohint{display:flex;justify-content:space-between;align-items:center;font-size:13px;color:var(--mut)}
 .lnk{min-height:32px;border:none;padding:0 4px;color:var(--gold2);font-size:14px}
 .olist{list-style:none;margin:0;padding:0;display:grid;gap:6px}
@@ -490,7 +495,7 @@ html.rotL .box,html.rotR .box{max-height:calc(100vw - 32px)}
 <script>
 {
 const DD_ON = true;
-const APP_V = '20261204040048';
+const APP_V = '20261204040313';
 const $ = id => document.getElementById(id);
 const K_P = 'riftbound-prefs', K_M = 'riftbound-match', K_DB = 'riftbound-db', CK = 'riftbound-dd-v2';
 const DD = 'https://ddragon.leagueoflegends.com';
@@ -724,6 +729,7 @@ function destOpts(f) {
 }
 let orgView = 'f', orgAct = '';
 const FICO = '<svg class="fico" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 6.5a2 2 0 0 1 2-2h4.2l2 2.2h8.8a2 2 0 0 1 2 2v9.8a2 2 0 0 1-2 2h-15a2 2 0 0 1-2-2z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>';
+const orgMs = () => DB.matches.filter(m => orgSrc === null || under(m.folder, orgSrc)).sort((a, b) => b.date - a.date);
 function renderOrg() {
   if (orgOpen && !DB.folders.includes(orgOpen)) { orgOpen = null; orgAct = '' }
   if (orgSrc && !DB.folders.includes(orgSrc)) orgSrc = null;
@@ -754,12 +760,18 @@ function renderOrg() {
       else out += '<p class="note">Les dossiers de base ne peuvent être ni renommés, ni déplacés, ni supprimés.</p>';
     }
   } else {
-    const ms = DB.matches.filter(m => orgSrc === null || m.folder === orgSrc).sort((a, b) => b.date - a.date);
+    const ms = orgMs();
     [...orgSel].forEach(id => { if (!ms.some(m => m.id === id)) orgSel.delete(id) });
     out += '<label>Afficher<select id="osrc"><option value="*"' + (orgSrc === null ? ' selected' : '') + '>Toutes les parties</option>' + folderOpts(orgSrc) + '</select></label>';
     if (!ms.length) out += '<p class="empty">Aucune partie ici.</p>';
     else {
-      out += '<div class="ohint"><span>Coche les parties à déplacer</span><button class="lnk" data-oall>' + (orgSel.size === ms.length ? 'Aucune' : 'Toutes') + '</button></div><ul class="olist">' + ms.map(m => '<li><label class="ochk"><input type="checkbox" data-om="' + esc(m.id) + '"' + (orgSel.has(m.id) ? ' checked' : '') + '><span>' + esc(pname(m, 0)) + ' ' + m.wins[0] + ' – ' + m.wins[1] + ' ' + esc(pname(m, 1)) + '<small>' + esc(when(m.date)) + (orgSrc === null ? ' · ' + esc(label(m.folder)) : '') + '</small></span></label></li>').join('') + '</ul>';
+      const order = []; const walk = p => kids(p).forEach(x => { order.push(x); walk(x) });
+      if (orgSrc === null) walk(''); else { order.push(orgSrc); walk(orgSrc) }
+      ms.forEach(m => { if (!order.includes(m.folder)) order.push(m.folder) });
+      const gname = g => orgSrc === null ? label(g) : g === orgSrc ? leaf(g) + ' · racine' : String(g).slice(orgSrc.length + 1).split(SEP).join(' › ');
+      const item = m => '<li><label class="ochk"><input type="checkbox" data-om="' + esc(m.id) + '"' + (orgSel.has(m.id) ? ' checked' : '') + '><span>' + esc(pname(m, 0)) + ' ' + m.wins[0] + ' – ' + m.wins[1] + ' ' + esc(pname(m, 1)) + '<small>' + esc(when(m.date)) + '</small></span></label></li>';
+      out += '<div class="ohint"><span>' + ms.length + ' partie' + (ms.length > 1 ? 's' : '') + ' · coche celles à déplacer</span><button class="lnk" data-oall>' + (orgSel.size === ms.length ? 'Aucune' : 'Toutes') + '</button></div>';
+      out += order.map(g => { const gm = ms.filter(m => m.folder === g); if (!gm.length) return ''; const allg = gm.every(m => orgSel.has(m.id)); return '<div class="ogrp"><div class="ogh">' + FICO + '<b>' + esc(gname(g)) + '</b><span>' + gm.length + '</span><button class="lnk" data-ogrp="' + esc(g) + '">' + (allg ? 'Aucune' : 'Toutes') + '</button></div><ul class="olist">' + gm.map(item).join('') + '</ul></div>' }).join('');
       out += '<div class="omove"' + (orgSel.size ? '' : ' hidden') + '><select id="odst" aria-label="Dossier de destination">' + folderOpts(orgSrc || P.folder) + '</select><button class="main" data-ogo>Déplacer (' + orgSel.size + ')</button></div>';
     }
   }
@@ -780,13 +792,14 @@ $('org').addEventListener('click', e => {
   else if (d.cancel !== undefined) { orgAct = ''; kbdDone(); renderOrg() }
   else if (d.today !== undefined) { const i = $('org').querySelector('[data-f="sub"] input'); i.value = leaf(orgOpen) + ' du ' + today(); i.focus() }
   else if (d.osrc !== undefined) { orgSrc = orgOpen; orgView = 'p'; orgSel.clear(); renderOrg(); window.scrollTo(0, 0) }
-  else if (d.oall !== undefined) { const ms = DB.matches.filter(m => orgSrc === null || m.folder === orgSrc); if (orgSel.size === ms.length) orgSel.clear(); else ms.forEach(m => orgSel.add(m.id)); renderOrg() }
+  else if (d.oall !== undefined) { const ms = orgMs(); if (orgSel.size === ms.length) orgSel.clear(); else ms.forEach(m => orgSel.add(m.id)); renderOrg() }
+  else if (d.ogrp !== undefined) { const gm = orgMs().filter(m => m.folder === d.ogrp); const all = gm.every(m => orgSel.has(m.id)); gm.forEach(m => all ? orgSel.delete(m.id) : orgSel.add(m.id)); renderOrg() }
   else if (d.ogo !== undefined) { const dst = $('odst').value; DB.matches.forEach(m => { if (orgSel.has(m.id)) m.folder = dst }); const n = orgSel.size; orgSel.clear(); saveDB(); renderOrg(); toastMsg(n + ' partie' + (n > 1 ? 's déplacées' : ' déplacée') + ' dans « ' + leaf(dst) + ' »') }
   else if (d.odel !== undefined) arm(t, () => { const f = orgOpen, dst = parent(f) || 'Perso'; DB.folders = DB.folders.filter(x => !under(x, f)); fixPaths(x => under(x, f) ? dst : x); orgOpen = parent(f); orgAct = ''; renderOrg(); toastMsg('Dossier supprimé') });
 });
 $('org').addEventListener('change', e => {
   const t = e.target;
-  if (t.dataset.om !== undefined) { t.checked ? orgSel.add(t.dataset.om) : orgSel.delete(t.dataset.om); const bar = $('org').querySelector('.omove'); bar.hidden = !orgSel.size; bar.querySelector('[data-ogo]').textContent = 'Déplacer (' + orgSel.size + ')'; const ms = DB.matches.filter(m => orgSrc === null || m.folder === orgSrc); $('org').querySelector('[data-oall]').textContent = orgSel.size === ms.length ? 'Aucune' : 'Toutes' }
+  if (t.dataset.om !== undefined) { t.checked ? orgSel.add(t.dataset.om) : orgSel.delete(t.dataset.om); const bar = $('org').querySelector('.omove'); bar.hidden = !orgSel.size; bar.querySelector('[data-ogo]').textContent = 'Déplacer (' + orgSel.size + ')'; const ms = orgMs(); $('org').querySelector('[data-oall]').textContent = orgSel.size === ms.length ? 'Aucune' : 'Toutes'; $('org').querySelectorAll('[data-ogrp]').forEach(b => { const gm = ms.filter(m => m.folder === b.dataset.ogrp); b.textContent = gm.every(m => orgSel.has(m.id)) ? 'Aucune' : 'Toutes' }) }
   else if (t.id === 'osrc') { orgSrc = t.value === '*' ? null : t.value; orgSel.clear(); renderOrg() }
 });
 $('org').addEventListener('submit', e => {
@@ -829,19 +842,22 @@ function renderHome() {
       (DB.folders.includes('Démo') ? '' : '<button data-demo>Générer des parties de démo (5 par légende)</button>') +
       (DB.matches.length ? '<button class="danger" data-clearall>Effacer tout l\'historique (' + DB.matches.length + ' partie' + (DB.matches.length > 1 ? 's' : '') + ')</button>' : '');
   } else {
-    const ms = DB.matches.filter(m => m.folder === openF), sub = kids(openF), all = cnt(openF), par = parent(openF);
+    const ms = DB.matches.filter(m => under(m.folder, openF)).sort((a, b) => b.date - a.date), sub = kids(openF), all = cnt(openF), par = parent(openF);
+    const order = [openF]; const walkR = p => kids(p).forEach(x => { order.push(x); walkR(x) }); walkR(openF);
+    ms.forEach(m => { if (!order.includes(m.folder)) order.push(m.folder) });
+    const gname = g => g === openF ? leaf(g) + ' · racine' : String(g).slice(openF.length + 1).split(SEP).join(' › ');
     const custom = !DEF_F.includes(openF);
     rec.innerHTML = '<div class="row"><button data-back style="flex:0 0 auto">← ' + esc(par ? leaf(par) : 'Dossiers') + '</button></div>' +
       '<div><h2>' + esc(leaf(openF)) + '</h2>' + (par ? '<p class="note">' + esc(label(openF)) + '</p>' : '') + '</div>' +
       (sub.length ? '<div class="flist">' + sub.map(fbtn).join('') + '</div>' : '') + form('Nom du nouveau sous-dossier') + '<button class="sub" data-quick>Remplir avec « ' + esc(leaf(openF) + ' du ' + today()) + ' »</button>' +
-      (ms.length ? '<ul class="mlist">' + ms.map(m => {
+      (ms.length ? order.map(g => { const gm = ms.filter(m => m.folder === g); if (!gm.length) return ''; return '<div class="ogrp"><div class="ogh">' + FICO + '<b>' + esc(gname(g)) + '</b><span>' + gm.length + ' partie' + (gm.length > 1 ? 's' : '') + '</span></div><ul class="mlist">' + gm.map(m => {
         const w = m.winner;
         const side = p => (p === w ? '<b>' + esc(m.names[p]) + '</b>' : esc(m.names[p]));
         return '<li class="mitem"><div class="mtop"><span>' + esc(when(m.date)) + '</span><span>' + (m.fmt === 3 ? 'BO3' : 'BO1') + '</span></div>' +
           '<div class="mres">' + side(0) + ' ' + m.wins[0] + ' – ' + m.wins[1] + ' ' + side(1) + '</div>' +
           '<div class="mgames">' + m.games.map((g, i) => 'Manche ' + (i + 1) + ' : ' + g.s[0] + '–' + g.s[1] + (g.c !== undefined ? ' (abandon de ' + esc(m.names[g.c]) + ')' : '')).join(' · ') + '</div>' +
           '<button data-delm="' + esc(m.id) + '">Supprimer</button></li>';
-      }).join('') + '</ul>' : (sub.length ? '' : '<p class="empty">Aucune partie dans ce dossier pour l\'instant.</p>')) +
+      }).join('') + '</ul></div>' }).join('') : (sub.length ? '' : '<p class="empty">Aucune partie dans ce dossier pour l\'instant.</p>')) +
       (custom ? '<button class="danger" data-delf>Supprimer le dossier' + (sub.length ? ', ses sous-dossiers' : '') + (all ? (all > 1 ? ' et ses ' + all + ' parties' : ' et sa partie') : '') + '</button>' : (all ? '<button class="danger" data-clearf>Vider ce dossier (' + all + ' partie' + (all > 1 ? 's' : '') + ')</button>' : ''));
   }
 }
