@@ -178,7 +178,16 @@ html.rotL .box,html.rotR .box{max-height:calc(100vw - 32px)}
 .xp b{font:800 19px Cinzel,serif}
 .bar{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:8px;align-items:center;padding:6px 8px;background:var(--grain),var(--bg);border-block:1px solid var(--hair)}
 .info{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
-.clockw{justify-self:center;display:flex;align-items:center;gap:6px;min-width:0}
+.clockw{justify-self:center;display:flex;align-items:center;gap:6px;min-width:0;position:relative;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.pzb{position:absolute;right:0;top:50%;width:clamp(28px,12vw,60px);transform:translateY(-50%);display:flex;align-items:center;justify-content:center;gap:3px;font:800 9px/1 Inter,sans-serif;letter-spacing:.12em;color:var(--gold2);white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .2s}
+.pzb svg{width:8px;height:8px;flex:none}
+.clockw .ornh.flipx{transition:opacity .2s}
+.clockw.pz .ornh.flipx{opacity:0}
+.clockw.pz .pzb{opacity:1;animation:pzb 1.6s ease-in-out infinite}
+.clockw.pz .clk{opacity:.55}
+.app.pz .tclock{opacity:.5}
+@keyframes pzb{50%{opacity:.45}}
+@media (prefers-reduced-motion:reduce){.clockw.pz .pzb{animation:none}}
 .ornh{width:clamp(28px,12vw,60px);height:26px;flex:none}
 .ornh.flipx{transform:scaleX(-1)}
 .dice{flex:none;display:grid;place-items:center;width:36px;height:36px;min-height:36px;padding:0;border-radius:10px;color:var(--gold2);border:1px solid var(--gold);background:rgba(212,175,90,.08)}
@@ -314,7 +323,7 @@ html.rotL .box,html.rotR .box{max-height:calc(100vw - 32px)}
   </section>
   <div class="bar">
     <div class="lgrp"><button class="cbtn" id="concede" aria-label="Concéder la manche">/ff</button></div>
-    <div class="clockw"><svg class="ornh" viewBox="0 0 60 26" aria-hidden="true"><defs><linearGradient id="gl" gradientUnits="userSpaceOnUse" x1="2" x2="46" y1="0" y2="0"><stop offset="0" stop-color="#d4af5a" stop-opacity="0"/><stop offset="1" stop-color="#d4af5a"/></linearGradient></defs><path d="M2 13H46" stroke="url(#gl)" stroke-width="1"/><path d="M8 16H40" stroke="url(#gl)" stroke-width=".5" stroke-opacity=".6"/><circle cx="40" cy="13" r="1.1" fill="#d4af5a"/><path d="M48 9l4 4-4 4" fill="none" stroke="#d4af5a" stroke-width="1"/><path d="M57 9.5l3.5 3.5-3.5 3.5-3.5-3.5z" fill="#f0d58c"/></svg><span class="clk" id="clk">00:00</span><button class="dice" id="dice" aria-label="Choisir le premier joueur" hidden><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="2.5" y="2.5" width="15" height="15" rx="3.5" fill="none" stroke="currentColor" stroke-width="1.5"/><circle cx="6.5" cy="6.5" r="1.4" fill="currentColor"/><circle cx="10" cy="10" r="1.4" fill="currentColor"/><circle cx="13.5" cy="13.5" r="1.4" fill="currentColor"/></svg></button><svg class="ornh flipx" viewBox="0 0 60 26" aria-hidden="true"><defs><linearGradient id="gr" gradientUnits="userSpaceOnUse" x1="2" x2="46" y1="0" y2="0"><stop offset="0" stop-color="#d4af5a" stop-opacity="0"/><stop offset="1" stop-color="#d4af5a"/></linearGradient></defs><path d="M2 13H46" stroke="url(#gr)" stroke-width="1"/><path d="M8 16H40" stroke="url(#gr)" stroke-width=".5" stroke-opacity=".6"/><circle cx="40" cy="13" r="1.1" fill="#d4af5a"/><path d="M48 9l4 4-4 4" fill="none" stroke="#d4af5a" stroke-width="1"/><path d="M57 9.5l3.5 3.5-3.5 3.5-3.5-3.5z" fill="#f0d58c"/></svg></div>
+    <div class="clockw" id="clockw" role="button" tabindex="0" aria-label="Mettre le chrono en pause"><svg class="ornh" viewBox="0 0 60 26" aria-hidden="true"><defs><linearGradient id="gl" gradientUnits="userSpaceOnUse" x1="2" x2="46" y1="0" y2="0"><stop offset="0" stop-color="#d4af5a" stop-opacity="0"/><stop offset="1" stop-color="#d4af5a"/></linearGradient></defs><path d="M2 13H46" stroke="url(#gl)" stroke-width="1"/><path d="M8 16H40" stroke="url(#gl)" stroke-width=".5" stroke-opacity=".6"/><circle cx="40" cy="13" r="1.1" fill="#d4af5a"/><path d="M48 9l4 4-4 4" fill="none" stroke="#d4af5a" stroke-width="1"/><path d="M57 9.5l3.5 3.5-3.5 3.5-3.5-3.5z" fill="#f0d58c"/></svg><span class="clk" id="clk">00:00</span><button class="dice" id="dice" aria-label="Choisir le premier joueur" hidden><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="2.5" y="2.5" width="15" height="15" rx="3.5" fill="none" stroke="currentColor" stroke-width="1.5"/><circle cx="6.5" cy="6.5" r="1.4" fill="currentColor"/><circle cx="10" cy="10" r="1.4" fill="currentColor"/><circle cx="13.5" cy="13.5" r="1.4" fill="currentColor"/></svg></button><svg class="ornh flipx" viewBox="0 0 60 26" aria-hidden="true"><defs><linearGradient id="gr" gradientUnits="userSpaceOnUse" x1="2" x2="46" y1="0" y2="0"><stop offset="0" stop-color="#d4af5a" stop-opacity="0"/><stop offset="1" stop-color="#d4af5a"/></linearGradient></defs><path d="M2 13H46" stroke="url(#gr)" stroke-width="1"/><path d="M8 16H40" stroke="url(#gr)" stroke-width=".5" stroke-opacity=".6"/><circle cx="40" cy="13" r="1.1" fill="#d4af5a"/><path d="M48 9l4 4-4 4" fill="none" stroke="#d4af5a" stroke-width="1"/><path d="M57 9.5l3.5 3.5-3.5 3.5-3.5-3.5z" fill="#f0d58c"/></svg><span class="pzb" aria-hidden="true"><svg viewBox="0 0 8 8"><rect x="1" y="0" width="2" height="8" fill="currentColor"/><rect x="5" y="0" width="2" height="8" fill="currentColor"/></svg>PAUSE</span></div>
     <div class="info" id="info" role="status" aria-live="polite"></div>
     <button id="menu">Menu</button>
   </div>
@@ -412,7 +421,7 @@ html.rotL .box,html.rotR .box{max-height:calc(100vw - 32px)}
 <script>
 {
 const DD_ON = true;
-const APP_V = '20261204032000';
+const APP_V = '20261204032332';
 const $ = id => document.getElementById(id);
 const K_P = 'riftbound-prefs', K_M = 'riftbound-match', K_DB = 'riftbound-db', CK = 'riftbound-dd-v2';
 const DD = 'https://ddragon.leagueoflegends.com';
@@ -694,6 +703,8 @@ function render() {
   $('dice').hidden = !(S.score[0] === 0 && S.score[1] === 0 && (S.ta === null || S.ta === undefined) && (S.first === null || S.first === undefined));
   $('clk').hidden = !$('dice').hidden;
   $('app').classList.toggle('tt', !!P.turnT);
+  $('app').classList.toggle('pz', !!S.pz); $('clockw').classList.toggle('pz', !!S.pz);
+  $('clockw').setAttribute('aria-label', S.pz ? 'Reprendre le chrono' : 'Mettre le chrono en pause');
   const w = winner();
   if (w !== undefined) pauseT();
   tick();
@@ -725,7 +736,7 @@ function centerFrames() {
 }
 addEventListener('resize', () => { if (S) centerFrames() });
 if (document.fonts) document.fonts.ready.then(() => { if (S) centerFrames() });
-function undo() { if (!hist.length) return; S = JSON.parse(hist.pop()); say('Action annulée.'); saveS(); render() }
+function undo() { if (!hist.length) return; const k = { start: S.start, pz: S.pz, ta: S.ta, ts: S.ts }; S = JSON.parse(hist.pop()); S.start = k.start; S.pz = k.pz; if (S.ta === k.ta) S.ts = k.ts; say('Action annulée.'); saveS(); render() }
 
 [0, 1].forEach(p => $('pl' + p).addEventListener('click', e => {
   if (e.target.closest('button,input,select,label,a,.xp,.acts,.turn')) return;
@@ -740,11 +751,20 @@ document.querySelectorAll('[data-xp]').forEach(b => b.addEventListener('click', 
 $('wundo').addEventListener('click', undo);
 const fmtT = ms => { const s = Math.max(0, Math.floor(ms / 1000)), hh = Math.floor(s / 3600), mm = Math.floor(s % 3600 / 60), ss = s % 60; return (hh ? hh + ':' + String(mm).padStart(2, '0') : mm) + ':' + String(ss).padStart(2, '0') };
 const startClock = () => { if (S && !S.start) S.start = Date.now() };
-function pauseT() { if (!S || !S.tt || S.ta === null || S.ta === undefined) return; S.tt[S.ta] += Date.now() - S.ts; S.ta = null; S.ts = null; saveS() }
+const NOW = () => (S && S.pz) || Date.now();
+function resume() { if (!S || !S.pz) return; const d = Date.now() - S.pz; S.start += d; if (S.ts) S.ts += d; S.pz = null }
+function togglePause() {
+  if (!S || !S.start || rolling || winner() !== undefined) return;
+  if (S.pz) { resume(); say('Reprise de la partie.') } else { S.pz = Date.now(); say('Partie en pause.') }
+  saveS(); render();
+}
+$('clockw').addEventListener('click', e => { if (!e.target.closest('#dice')) togglePause() });
+$('clockw').addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && !e.target.closest('#dice')) { e.preventDefault(); togglePause() } });
+function pauseT() { if (!S || !S.tt || S.ta === null || S.ta === undefined) return; S.tt[S.ta] += NOW() - S.ts; S.ta = null; S.ts = null; saveS() }
 function tick() {
   if (!S || $('app').hidden) return;
   if (!S.tt) { S.tt = [0, 0]; S.ta = null }
-  const now = Date.now();
+  const now = NOW();
   $('clk').textContent = fmtT(S.start ? now - S.start : 0);
   if (!P.turnT) return;
   [0, 1].forEach(p => {
@@ -760,6 +780,7 @@ setInterval(tick, 1000);
 [0, 1].forEach(p => $('tbtn' + p).addEventListener('click', () => {
   if (!S || winner() !== undefined) return;
   if (!S.tt) S.tt = [0, 0];
+  resume();
   const now = Date.now();
   S.tm = [S.log[0].length, S.log[1].length];
   if (S.ta === null || S.ta === undefined) { S.ta = p; S.ts = now; startClock(); if (S.first == null) S.first = p; say('Tour de ' + nm(p) + '.') }
@@ -798,7 +819,7 @@ $('fprand').addEventListener('click', () => {
 });
 $('tto').addEventListener('change', e => { P.turnT = e.target.checked; if (!P.turnT) pauseT(); saveP(); render() });
 function endGame(w, c) {
-  pauseT();
+  resume(); pauseT();
   const g = { s: S.score.slice(), w, log: S.log }; if (c !== undefined) g.c = c;
   S.games.push(g); S.wins[w]++;
   if (S.wins[w] >= need()) {
