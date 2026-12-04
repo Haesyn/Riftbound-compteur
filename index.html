@@ -34,11 +34,11 @@ input[type=text],select{min-height:44px;border-radius:10px;border:1px solid var(
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.row>*{flex:1 1 auto}
 
 /* Accueil */
-.home{max-width:560px;margin:0 auto;padding:0 16px calc(96px + env(safe-area-inset-bottom));display:grid;gap:16px}
+.home{max-width:560px;margin:0 auto;padding:0 16px calc(96px + env(safe-area-inset-bottom));display:grid;gap:16px;align-content:start;min-height:100vh;min-height:100lvh}
 .pane{display:grid;gap:16px}
 .home.nohero{padding-top:max(20px,env(safe-area-inset-top))}
 .tabs{position:fixed;left:0;right:0;bottom:0;z-index:4;max-width:560px;margin:0 auto;display:grid;grid-template-columns:repeat(4,1fr);gap:4px;padding:6px 8px max(8px,env(safe-area-inset-bottom));background:rgba(10,10,11,.94);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border-top:1px solid var(--hair)}
-.tabs button{border:0;background:none;display:grid;justify-items:center;gap:3px;min-height:56px;padding:4px;font-size:12px;font-weight:600;color:var(--mut)}
+.tabs button{white-space:nowrap;overflow:hidden;border:0;background:none;display:grid;justify-items:center;gap:3px;min-height:56px;padding:4px;font-size:12px;font-weight:600;color:var(--mut)}
 .tabs svg{width:24px;height:24px}
 .tabs button[aria-current=page]{color:var(--gold2)}
 .tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
@@ -495,7 +495,7 @@ html.rotL .box,html.rotR .box{max-height:calc(100vw - 32px)}
 <script>
 {
 const DD_ON = true;
-const APP_V = '20261204040313';
+const APP_V = '20261204040423';
 const $ = id => document.getElementById(id);
 const K_P = 'riftbound-prefs', K_M = 'riftbound-match', K_DB = 'riftbound-db', CK = 'riftbound-dd-v2';
 const DD = 'https://ddragon.leagueoflegends.com';
