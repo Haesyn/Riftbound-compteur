@@ -370,6 +370,7 @@ html.rotL .box,html.rotR .box{max-height:calc(100vw - 32px)}
       <button class="mi" id="restart">Recommencer la manche</button>
       <button class="mi danger" id="quit">Quitter sans enregistrer</button>
     </div>
+    <button class="main big" id="sheetOk">OK</button>
   </div>
 </div>
 
@@ -421,7 +422,7 @@ html.rotL .box,html.rotR .box{max-height:calc(100vw - 32px)}
 <script>
 {
 const DD_ON = true;
-const APP_V = '20261204032816';
+const APP_V = '20261204033001';
 const $ = id => document.getElementById(id);
 const K_P = 'riftbound-prefs', K_M = 'riftbound-match', K_DB = 'riftbound-db', CK = 'riftbound-dd-v2';
 const DD = 'https://ddragon.leagueoflegends.com';
@@ -855,6 +856,7 @@ $('concede').addEventListener('click', () => {
 $('cdno').addEventListener('click', () => $('cdlg').classList.remove('show'));
 $('menu').addEventListener('click', () => { $('sheet').classList.add('show'); $('close').focus() });
 $('close').addEventListener('click', () => $('sheet').classList.remove('show'));
+$('sheetOk').addEventListener('click', () => $('sheet').classList.remove('show'));
 $('sheet').addEventListener('click', e => { if (e.target === $('sheet')) $('sheet').classList.remove('show') });
 document.addEventListener('keydown', e => { if (e.key === 'Escape') $('sheet').classList.remove('show') });
 $('toHome').addEventListener('click', () => showView('home'));
