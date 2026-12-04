@@ -115,7 +115,9 @@ html.rotL .box,html.rotR .box{max-height:calc(100vw - 32px)}
 .top{display:flex;align-items:center;gap:8px;text-shadow:0 1px 8px rgba(0,0,0,.8)}
 .nm{flex:1;min-width:0;font:800 clamp(22px,7cqi,30px)/1.15 Cinzel,serif;letter-spacing:.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:2px 0;color:transparent;background:var(--g);-webkit-background-clip:text;background-clip:text;filter:drop-shadow(0 1px 0 var(--e2)) drop-shadow(0 3px 6px rgba(0,0,0,.8));text-shadow:none}
 .chip{font-size:13px;font-weight:700;padding:4px 10px;border-radius:99px;border:1px solid var(--hair);color:var(--gold2);white-space:nowrap}
-.wins{flex:none;display:flex;align-items:center;gap:5px;padding:0 2px}
+.wins{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:flex;align-items:center;gap:5px}
+.top{position:relative}
+.top.bo3 .nm{flex:none;max-width:calc(50% - 34px)}
 .wins svg{width:18px;height:18px;overflow:visible}
 .wins .o{fill:rgba(10,10,11,.55);stroke:var(--gold);stroke-width:1.2}
 .wins .i{fill:none;stroke:rgba(212,175,90,.35);stroke-width:.8}
@@ -430,7 +432,7 @@ html.rotL .box,html.rotR .box{max-height:calc(100vw - 32px)}
 <script>
 {
 const DD_ON = true;
-const APP_V = '20261204033333';
+const APP_V = '20261204033506';
 const $ = id => document.getElementById(id);
 const K_P = 'riftbound-prefs', K_M = 'riftbound-match', K_DB = 'riftbound-db', CK = 'riftbound-dd-v2';
 const DD = 'https://ddragon.leagueoflegends.com';
@@ -691,7 +693,7 @@ function render() {
     $('x' + p).textContent = S.xp[p];
     const from = P.turnT && S.ta === p && S.tm ? S.tm[p] : Infinity;
     $('h' + p).innerHTML = S.log[p].map((t, i) => '<i title="' + TNAME[t] + '" class="' + t + (i >= from ? ' cur' : '') + '">' + (ICON[t] || '') + '</i>').join('');
-    $('w' + p).hidden = S.fmt !== 3;
+    $('w' + p).hidden = S.fmt !== 3; $('w' + p).parentNode.classList.toggle('bo3', S.fmt === 3);
     $('w' + p).innerHTML = [0, 1].map(i => '<svg viewBox="0 0 18 18"' + (i < S.wins[p] ? ' class="f"' : '') + '><path class="o" d="M9 .8 17.2 9 9 17.2.8 9z"/><path class="i" d="M9 4.6 13.4 9 9 13.4 4.6 9z"/></svg>').join('');
     $('w' + p).setAttribute('aria-label', 'Manches gagnées : ' + S.wins[p] + ' sur 2');
     $('pp' + p).innerHTML = Array.from({ length: S.vs }, (_, i) => '<i class="pip' + (i < S.score[p] ? ' f' : '') + (i === S.vs - 1 ? ' last' : '') + '"></i>').join('');
