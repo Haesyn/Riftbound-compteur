@@ -329,7 +329,7 @@ html.rotL .box,html.rotR .box{max-height:calc(100vw - 32px)}
     </div>
     <label>Enregistrer dans<select id="hf"></select></label>
     <button type="button" class="sub" id="hfAdd"></button>
-    <form class="row" id="hfForm" hidden><input type="text" id="hfn" maxlength="40" aria-label="Nom du sous-dossier"><button style="flex:0 0 auto">Créer</button></form>
+    <form class="row" id="hfForm" hidden><input type="text" id="hfn" maxlength="40" aria-label="Nom du sous-dossier"><button style="flex:0 0 auto">Créer</button><button type="button" class="sub" id="hfDate" style="flex:1 1 100%">Remplir avec la date du jour</button></form>
     <button class="main big" id="start">Lancer la partie</button>
   </section>
   <section class="card">
@@ -461,7 +461,7 @@ html.rotL .box,html.rotR .box{max-height:calc(100vw - 32px)}
 <script>
 {
 const DD_ON = true;
-const APP_V = '20261204034348';
+const APP_V = '20261204034921';
 const $ = id => document.getElementById(id);
 const K_P = 'riftbound-prefs', K_M = 'riftbound-match', K_DB = 'riftbound-db', CK = 'riftbound-dd-v2';
 const DD = 'https://ddragon.leagueoflegends.com';
@@ -705,7 +705,7 @@ function renderHome() {
     const custom = !DEF_F.includes(openF);
     rec.innerHTML = '<div class="row"><button data-back style="flex:0 0 auto">← ' + esc(par ? leaf(par) : 'Dossiers') + '</button></div>' +
       '<div><h2>' + esc(leaf(openF)) + '</h2>' + (par ? '<p class="note">' + esc(label(openF)) + '</p>' : '') + '</div>' +
-      (sub.length ? '<div class="flist">' + sub.map(fbtn).join('') + '</div>' : '') + form('Nom du nouveau sous-dossier') + '<button class="sub" data-quick>+ ' + esc(leaf(openF) + ' du ' + today()) + '</button>' +
+      (sub.length ? '<div class="flist">' + sub.map(fbtn).join('') + '</div>' : '') + form('Nom du nouveau sous-dossier') + '<button class="sub" data-quick>Remplir avec « ' + esc(leaf(openF) + ' du ' + today()) + ' »</button>' +
       (ms.length ? '<ul class="mlist">' + ms.map(m => {
         const w = m.winner;
         const side = p => (p === w ? '<b>' + esc(m.names[p]) + '</b>' : esc(m.names[p]));
@@ -724,7 +724,7 @@ $('rec').addEventListener('click', e => {
   else if (t.dataset.delm !== undefined) arm(t, () => { DB.matches = DB.matches.filter(m => m.id !== t.dataset.delm); saveDB(); renderHome() });
   else if (t.dataset.clearall !== undefined) arm(t, () => { DB.matches = []; saveDB(); renderHome() });
   else if (t.dataset.clearf !== undefined) arm(t, () => { const f = openF; DB.matches = DB.matches.filter(m => !under(m.folder, f)); saveDB(); renderHome() });
-  else if (t.dataset.quick !== undefined) { const f = mkFolder(openF, leaf(openF) + ' du ' + today()); P.folder = f; saveP(); openF = f; renderHome(); window.scrollTo(0, 0) }
+  else if (t.dataset.quick !== undefined) { $('nfn').value = leaf(openF) + ' du ' + today(); $('nfn').focus() }
   else if (t.dataset.demo !== undefined) { genDemo(); openF = 'Démo'; renderHome() }
   else if (t.dataset.delf !== undefined) arm(t, () => { const f = openF; DB.folders = DB.folders.filter(x => !under(x, f)); DB.matches = DB.matches.filter(m => !under(m.folder, f)); openF = parent(f); saveDB(); renderHome() });
 });
@@ -751,8 +751,9 @@ $('pf').addEventListener('submit', e => {
 $('plist').addEventListener('click', e => { const fv = e.target.closest('[data-fav]'); if (fv) { const x = DB.profiles.find(q => q.id === fv.dataset.fav); if (x) { x.f = !x.f; if (!x.f) delete x.f; saveDB(); if (x.f) fillFav(); renderHome() } return }
   const mb = e.target.closest('[data-me]'); if (mb) { const id = mb.dataset.me; if (DB.me === id) delete DB.me; else { DB.me = id; const x = DB.profiles.find(q => q.id === id); if (x) x.f = true; if (!P.pids.includes(id)) { setPid(0, id); if (P.pids[1] === id) P.pids[1] = '' } fillFav() } saveDB(); saveP(); renderHome(); return } const t = e.target.closest('[data-delp]'); if (!t) return; arm(t, () => { const id = t.dataset.delp; DB.profiles = DB.profiles.filter(q => q.id !== id); if (DB.me === id) delete DB.me; P.pids = P.pids.map(q => q === id ? '' : q); saveDB(); saveP(); renderHome() }) });
 $('hf').addEventListener('change', e => { P.folder = e.target.value; saveP(); $('hfForm').hidden = true; renderHome() });
-$('hfAdd').addEventListener('click', () => { const fm = $('hfForm'); fm.hidden = !fm.hidden; if (!fm.hidden) { $('hfn').value = leaf(P.folder) + ' du ' + today(); $('hfn').focus(); $('hfn').select() } });
-$('hfForm').addEventListener('submit', e => { e.preventDefault(); const f = mkFolder(P.folder, $('hfn').value); if (!f) return; P.folder = f; saveP(); $('hfForm').hidden = true; renderHome() });
+$('hfAdd').addEventListener('click', () => { const fm = $('hfForm'); fm.hidden = !fm.hidden; if (!fm.hidden) { $('hfn').value = ''; $('hfn').placeholder = 'Ex. : ' + leaf(P.folder) + ' du ' + today(); $('hfn').focus() } });
+$('hfDate').addEventListener('click', () => { $('hfn').value = leaf(P.folder) + ' du ' + today(); $('hfn').focus() });
+$('hfForm').addEventListener('submit', e => { e.preventDefault(); const f = mkFolder(P.folder, $('hfn').value); if (!f) { $('hfForm').hidden = true; return } P.folder = f; saveP(); $('hfForm').hidden = true; renderHome() });
 $('start').addEventListener('click', () => {
   const go = () => {
     [0, 1].forEach(p => { P.names[p] = profName(P.pids[p]) || 'Joueur ' + (p + 1) }); saveP();
