@@ -120,8 +120,8 @@ input[type=text],select{min-height:44px;border-radius:10px;border:1px solid var(
 .hist svg{width:58%;height:58%;flex:none;color:var(--gold)}
 .hist i.c{background:linear-gradient(180deg,#4a3a17,#2b220e);border-color:var(--gold)}.hist i.c svg{color:var(--gold2)}
 .hist i.a svg{color:var(--ink)}
-.hist{position:absolute!important;left:12px;top:calc(64px + var(--st,0px));bottom:calc(82px + var(--sb,0px));display:flex;flex-direction:column;flex-wrap:wrap;justify-content:flex-end;align-content:flex-start;gap:6px;pointer-events:none}
-.hist i{flex:none;display:grid;place-items:center;width:clamp(30px,min(9.5cqi,8cqh),38px);aspect-ratio:1;border-radius:10px;background:rgba(0,0,0,.55);border:1px solid var(--hair)}
+.hist{position:absolute!important;left:12px;top:calc(58px + var(--st,0px));bottom:calc(80px + var(--sb,0px));display:flex;flex-direction:column;flex-wrap:wrap;justify-content:flex-end;align-content:flex-start;gap:3px;pointer-events:none}
+.hist i{flex:none;display:grid;place-items:center;width:max(14px,min(38px,9.5cqi,calc((100cqh - 159px - var(--st,0px) - var(--sb,0px)) / 8)));aspect-ratio:1;border-radius:10px;background:rgba(0,0,0,.55);border:1px solid var(--hair)}
 .hist i.p::before{content:"";width:28%;height:28%;transform:rotate(45deg);border:1.5px solid var(--gold)}
 .hist i:last-child{border-color:var(--gold);box-shadow:0 0 10px rgba(212,175,90,.35)}
 .pl{--g:linear-gradient(180deg,#ffffff 0%,#f7f3ea 40%,#cfc7b6 52%,#f1ece2 63%,#ffffff 100%);--e1:#d9d2c3;--e2:#b9b1a1;--e3:#958d7e}
@@ -330,7 +330,7 @@ input[type=text],select{min-height:44px;border-radius:10px;border:1px solid var(
 <script>
 {
 const DD_ON = true;
-const APP_V = '20261204020044';
+const APP_V = '20261204020510';
 const $ = id => document.getElementById(id);
 const K_P = 'riftbound-prefs', K_M = 'riftbound-match', K_DB = 'riftbound-db', CK = 'riftbound-dd-v2';
 const DD = 'https://ddragon.leagueoflegends.com';
